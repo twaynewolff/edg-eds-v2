@@ -11,6 +11,15 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - Scope CSS to `.blockname`; `-wrapper`/`-container` are section classes.
 - `fragment/fragment.js` is the only cross-block import. Otherwise use `/scripts/`.
 
+## Project: Oklahoma agencies
+- Three agencies in one repo: OKDHS `/okdhs`, OHCA `/ohca`, Health `/health`.
+- Scope: the three agency home pages plus their top-level landing pages only.
+- Shared `/nav` = State Agencies bar only. Shared `/footer` = grey Oklahoma.gov bar only.
+- Each agency has its own `/<agency>/nav` and `/<agency>/footer`.
+- `header.js`/`footer.js` pick the agency fragment from the page path (`AGENCIES` list); `agency-nav`/`agency-footer` metadata overrides. No metadata sheet.
+- Links to pages not migrated into this workspace: absolute `https://oklahoma.gov/...html`. Relative only for pages that exist here.
+- Never upload to DA, preview or publish unless the user asks. Never push.
+
 ## Outdated
 - `fstab.yaml`, `helix-query.yaml`, `paths.json` are retired. Config lives at tools.aem.live.
 
