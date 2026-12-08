@@ -194,11 +194,31 @@ function closeAllDrops(sections, except) {
 }
 
 /**
- * Decorates the main nav list: items with a nested list become dropdowns.
- * The label stays a link (navigates); a separate toggle opens the sub-list
- * (used for keyboard on desktop and tap on mobile). Desktop opens on hover.
- * @param {Element} sections
+ * Returns the item's own label link (before any sub-list), unwrapping inline
+ * wrappers such as <strong>/<em> so the link becomes a direct child.
+ * @param {Element} item
+ * @returns {HTMLAnchorElement|null}
  */
+function findItemLink(item) {
+  let found = null;
+  [...item.childNodes].some((node) => {
+    if (node.nodeType !== Node.ELEMENT_NODE) return false;
+    if (node.matches('ul, ol')) return true;
+    if (node.matches('a')) {
+      found = node;
+      return true;
+    }
+    const inner = node.querySelector('a');
+    if (inner) {
+      node.replaceWith(...node.childNodes);
+      found = inner;
+      return true;
+    }
+    return false;
+  });
+  return found;
+}
+
 /** Wraps an item's leading text (no link) in a label span. */
 function wrapItemLabel(item) {
   const nodes = [];
@@ -289,13 +309,32 @@ function setupOverflow(sections) {
   schedule();
 }
 
+/**
+ * Document Authoring delivers list items with their inline content wrapped in a
+ * paragraph (`<li><p><a>Label</a></p><ul>…</ul></li>`), while a local fragment has
+ * `<li><a>Label</a><ul>…</ul></li>`. Unwrap those paragraphs so both look the same.
+ * @param {Element} list
+ */
+function unwrapItemParagraphs(list) {
+  list.querySelectorAll('li > p').forEach((p) => p.replaceWith(...p.childNodes));
+}
+
+/**
+ * Decorates the main nav list: items with a nested list become dropdowns.
+ * The label stays a link (navigates); a separate toggle opens the sub-list
+ * (used for keyboard on desktop and tap on mobile). Desktop opens on hover.
+ * @param {Element} sections
+ */
 function decorateSections(sections) {
   const list = sections.querySelector(':scope > ul');
-  if (list) list.classList.add('nav-list');
+  if (list) {
+    list.classList.add('nav-list');
+    unwrapItemParagraphs(list);
+  }
   sections.querySelectorAll(':scope > ul > li').forEach((item, index) => {
     item.classList.add('nav-item');
     const subList = item.querySelector(':scope > ul');
-    const link = item.querySelector(':scope > a');
+    const link = findItemLink(item);
     const textLabel = link ? null : wrapItemLabel(item);
     if (!subList) {
       if (!link && textLabel) item.classList.add('nav-more');

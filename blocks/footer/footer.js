@@ -96,8 +96,12 @@ function el(tag, className, children = []) {
 /** Links whose only content is an image (social icons, logos). */
 const isImageLink = (a) => !!a.querySelector('img') && !a.textContent.trim();
 
-/** Back-to-top links point at the page itself ("#" or "#top"). */
-const isBackToTop = (a) => /^#(top)?$/.test(a.getAttribute('href') || '');
+/**
+ * In the brand row, the image-only link is the logo and any text link is the
+ * back-to-top control. Its target is not relied on: authored as "#", Document
+ * Authoring may deliver it as "/".
+ */
+const isBackToTop = (a) => !isImageLink(a);
 
 /**
  * Builds the agency band: first section = brand row (logo + back to top),
