@@ -1,0 +1,202 @@
+/*
+ * Carousel (teaser) - source: oklahoma.gov .sok__carousel-teaser (AEM core carousel).
+ * Fixed-width teasers slide inside the track; square prev/next arrows sit on the
+ * block edges and overlap the outer teasers. Mobile base, desktop >= 900px.
+ */
+.carousel-teaser {
+  --carousel-teaser-slide-width: 320px;
+  --carousel-teaser-gap: 32px;
+  --carousel-teaser-track-inset: 31px;
+  --carousel-teaser-nav-size: 56px;
+  --carousel-teaser-nav-top: 55px;
+
+  position: relative;
+
+  /* source block box is 15px from the viewport edge (section gutter is 24px) */
+  margin: 0 -9px;
+}
+
+.carousel-teaser .carousel-teaser-slides-container {
+  position: relative;
+  padding: 0 0 0 var(--carousel-teaser-track-inset);
+}
+
+.carousel-teaser .carousel-teaser-slides {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--carousel-teaser-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.carousel-teaser .carousel-teaser-slides::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-teaser .carousel-teaser-slide {
+  flex: 0 0 var(--carousel-teaser-slide-width);
+  max-width: 100%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+/* image: natural aspect ratio, rounded */
+.carousel-teaser .carousel-teaser-slide-image {
+  line-height: 0;
+}
+
+.carousel-teaser .carousel-teaser-slide-image picture {
+  display: block;
+}
+
+.carousel-teaser .carousel-teaser-slide-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* content */
+.carousel-teaser .carousel-teaser-slide-content {
+  padding: 0 16px 0 0;
+}
+
+.carousel-teaser .carousel-teaser-slide-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 15px 0 0;
+  color: var(--text-color);
+  font-family: var(--heading-font-family);
+  font-size: var(--heading-font-size-xl);
+  font-weight: var(--heading-font-weight);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing);
+}
+
+.carousel-teaser .carousel-teaser-slide-content p {
+  margin: 0;
+  color: var(--text-color);
+  font-size: var(--body-font-size-m);
+  line-height: 1.5;
+}
+
+/* "Learn More ->" link */
+.carousel-teaser .carousel-teaser-slide-content p.carousel-teaser-slide-cta {
+  margin: 30px 0 0;
+  font-size: var(--body-font-size-s);
+  line-height: 24px;
+}
+
+.carousel-teaser .carousel-teaser-slide-cta a:any-link {
+  position: relative;
+  padding: 0 0 15px;
+  color: var(--link-color);
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+}
+
+.carousel-teaser .carousel-teaser-slide-cta a:hover {
+  color: var(--link-color);
+  text-decoration: none;
+}
+
+.carousel-teaser .carousel-teaser-slide-cta a::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 100%;
+  width: 28px;
+  height: 16px;
+  margin-left: 8.5px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512' fill='%23004E9A'><path d='M438.6 278.6l-160 160C272.4 444.9 264.2 448 256 448s-16.38-3.125-22.62-9.375c-12.5-12.5-12.5-32.75 0-45.25L338.8 288H32C14.33 288 .0016 273.7 .0016 256S14.33 224 32 224h306.8l-105.4-105.4c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0l160 160C451.1 245.9 451.1 266.1 438.6 278.6z'/></svg>") no-repeat;
+}
+
+/* prev / next arrows */
+.carousel-teaser .carousel-teaser-navigation-buttons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons button {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 1;
+  top: var(--carousel-teaser-nav-top);
+  width: var(--carousel-teaser-nav-size);
+  height: var(--carousel-teaser-nav-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background-color: var(--brand-color);
+  color: var(--inverse-text-color);
+  cursor: pointer;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons button:hover,
+.carousel-teaser .carousel-teaser-navigation-buttons button:focus-visible {
+  background-color: var(--brand-accent-color);
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons button:focus-visible {
+  outline: 3px solid var(--brand-color);
+  outline-offset: 2px;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons button:disabled {
+  background-color: var(--brand-color);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons .carousel-teaser-prev {
+  left: 0;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons .carousel-teaser-next {
+  right: 0;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons button::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 23px;
+  width: 25px;
+  height: 25px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 512' fill='%23ffffff'><path d='M64 448c-8.188 0-16.38-3.125-22.62-9.375c-12.5-12.5-12.5-32.75 0-45.25L178.8 256L41.38 118.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0l160 160c12.5 12.5 12.5 32.75 0 45.25l-160 160C80.38 444.9 72.19 448 64 448z'/></svg>") no-repeat;
+}
+
+.carousel-teaser .carousel-teaser-navigation-buttons .carousel-teaser-prev::after {
+  left: 22px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 512' fill='%23ffffff'><path d='M192 448c-8.188 0-16.38-3.125-22.62-9.375l-160-160c-12.5-12.5-12.5-32.75 0-45.25l160-160c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25L77.25 256l137.4 137.4c12.5 12.5 12.5 32.75 0 45.25C208.4 444.9 200.2 448 192 448z'/></svg>");
+}
+
+.carousel-teaser.carousel-teaser-static .carousel-teaser-navigation-buttons {
+  display: none;
+}
+
+@media (width >= 900px) {
+  .carousel-teaser {
+    --carousel-teaser-slide-width: 350px;
+    --carousel-teaser-gap: 24px;
+    --carousel-teaser-track-inset: 27px;
+    --carousel-teaser-nav-top: 75px;
+
+    margin: 0;
+    padding: 0 15px;
+  }
+
+  .carousel-teaser .carousel-teaser-slide-content :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 30px;
+    line-height: 1.25;
+  }
+}

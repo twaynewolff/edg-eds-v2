@@ -1,0 +1,45 @@
+/* full-bleed: drop the section content max-width and gutters for this block */
+main > .section > .hero-image-only-wrapper {
+  max-width: 100%;
+  padding: 0;
+}
+
+/* source #container-4b8910677e: 180px strip, background-size: cover,
+   background-position: 0% 0% (left top) at desktop and mobile */
+.hero-image-only {
+  position: relative;
+  min-height: 180px;
+  overflow: hidden;
+}
+
+.hero-image-only.hero-image-only-empty {
+  height: 180px;
+}
+
+.hero-image-only .hero-image-only-media,
+.hero-image-only .hero-image-only-media picture {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-image-only .hero-image-only-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.hero-image-only .hero-image-only-content {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+@media (width >= 900px) {
+  .hero-image-only .hero-image-only-content {
+    padding: 40px 32px;
+  }
+}

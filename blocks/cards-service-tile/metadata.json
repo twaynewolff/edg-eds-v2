@@ -1,0 +1,15 @@
+{
+  "variantName": "cards-service-tile",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/okdhs.html",
+  "visualCharacteristics": "Text-only service tiles (title, blurb, chevron link) in a 4-up row that overlaps the hero banner above; tiles are equal height with the link aligned at the bottom, and the tile changes color on hover.",
+  "contentPattern": [
+    ["Cards Service Tile"],
+    ["card text: h2 title, paragraph, link"]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a short row (typically four) of primary service entry points, each with a heading, a one-line description and a single link.",
+  "reuseGuidance": "Reuse for text-only task tiles. Use the base cards block when each card leads with an image."
+}

@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "projectType": "da"
+  },
+  "templates": [
+    {
+      "name": "okdhs-home",
+      "urls": [
+        "https://oklahoma.gov/okdhs.html"
+      ],
+      "representativeUrl": "https://oklahoma.gov/okdhs.html",
+      "description": "OKDHS agency home page (own layout; OHCA and Health home pages are separate templates)",
+      "urlPattern": "/*",
+      "blocks": [
+        {
+          "name": "hero-image-only",
+          "instances": [
+            "#container-4b8910677e"
+          ]
+        },
+        {
+          "name": "cards-service-tile",
+          "instances": [
+            "#container-73eec37687 .oc-overlap",
+            ".container.oc-overlap"
+          ]
+        },
+        {
+          "name": "carousel-teaser",
+          "instances": [
+            ".carousel.sok__carousel-teaser",
+            ".cmp-carousel"
+          ]
+        },
+        {
+          "name": "embed-video",
+          "instances": [
+            ".embed .cmp-embed:has(.cmp-video)",
+            ".cmp-embed:has(iframe)"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Hero banner",
+          "selector": [
+            "#container-4b8910677e"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-image-only"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "s2",
+          "name": "Primary services",
+          "selector": [
+            "#container-73eec37687"
+          ],
+          "style": "centered",
+          "blocks": [
+            "cards-service-tile"
+          ],
+          "defaultContent": [
+            "#container-73eec37687 .title.title--alignment-center"
+          ]
+        },
+        {
+          "id": "s3",
+          "name": "Browse services",
+          "selector": [
+            "#container-727a140602"
+          ],
+          "style": "light-grey, centered",
+          "blocks": [],
+          "defaultContent": [
+            "#container-727a140602 > .aem-Grid > .button",
+            "#container-727a140602 > .aem-Grid > .title.title--alignment-center"
+          ]
+        },
+        {
+          "id": "s4",
+          "name": "Need help band",
+          "selector": [
+            "#container-82f2df324f"
+          ],
+          "style": "blue, centered",
+          "blocks": [],
+          "defaultContent": [
+            "#container-82f2df324f .button",
+            "#container-82f2df324f .title.title--white"
+          ]
+        },
+        {
+          "id": "s5",
+          "name": "Announcements",
+          "selector": [
+            "#container-cd6da0fd06"
+          ],
+          "style": "pale-blue",
+          "blocks": [
+            "carousel-teaser"
+          ],
+          "defaultContent": [
+            "#container-cd6da0fd06 .title"
+          ]
+        },
+        {
+          "id": "s6",
+          "name": "News and updates band",
+          "selector": [
+            "#container-c58f08dec8"
+          ],
+          "style": "blue, centered",
+          "blocks": [],
+          "defaultContent": [
+            "#container-c58f08dec8 .title",
+            "#container-c58f08dec8 .button"
+          ]
+        },
+        {
+          "id": "s7",
+          "name": "About Oklahoma Human Services",
+          "selector": [
+            "#title-6af8ef2c22"
+          ],
+          "style": "split",
+          "blocks": [
+            "embed-video"
+          ],
+          "defaultContent": [
+            "#title-6af8ef2c22",
+            "#text-68727039de"
+          ]
+        },
+        {
+          "id": "s8",
+          "name": "Be A Neighbor Network",
+          "selector": [
+            "#container-1764e978cb"
+          ],
+          "style": "pale-blue",
+          "blocks": [],
+          "defaultContent": [
+            "#container-1764e978cb .title",
+            "#container-1764e978cb .text",
+            "#container-1764e978cb .button"
+          ]
+        }
+      ]
+    }
+  ]
+}

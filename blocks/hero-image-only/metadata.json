@@ -1,0 +1,16 @@
+{
+  "variantName": "hero-image-only",
+  "baseBlock": "hero",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/okdhs.html",
+  "visualCharacteristics": "Image-only full-bleed banner, no text overlay; short (180px) strip that the cards below overlap. Full-bleed photo collage, background-size cover, no text. The photo belongs to the block, so the section is not colored.",
+  "contentPattern": [
+    ["Hero Image Only"],
+    ["background image"],
+    ["title / subheading / CTA (optional; empty on the OKDHS home page)"]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a short, full-bleed decorative photo banner at the top of a page, typically directly followed by a row of service tiles that overlap it.",
+  "reuseGuidance": "Reuse whenever a page opens with a wide photo strip and no (or minimal) overlaid text. Use the base hero when the banner carries a prominent headline and CTA."
+}

@@ -1,20 +1,183 @@
 import { getMetadata } from '../../scripts/aem.js';
-import { loadFragment } from '../fragment/fragment.js';
+
+/*
+ * Footer for a multi-agency site.
+ * - Each agency has its own fragment (/<agency>/footer): brand + back-to-top,
+ *   contact details, links + social icons.
+ * - The shared fragment (/footer) holds the site-wide bottom bar (links + copyright).
+ * The agency is taken from the `agency-footer` page metadata, otherwise from the
+ * first known agency folder in the page path.
+ */
+
+const AGENCIES = ['okdhs', 'ohca', 'health'];
+
+/**
+ * Turns fetched fragment HTML into its top-level sections, resolving relative
+ * image URLs against the fragment's own URL.
+ * @param {string} html fragment HTML
+ * @param {string} url URL the fragment was fetched from
+ * @returns {Element[]}
+ */
+function toSections(html, url) {
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = html;
+  const base = new URL(url, window.location.href);
+  wrapper.querySelectorAll('img[src]').forEach((img) => {
+    img.src = new URL(img.getAttribute('src'), base).href;
+    img.loading = 'lazy';
+  });
+  return [...wrapper.children].filter((child) => child.tagName === 'DIV');
+}
+
+/**
+ * Loads the shared site-wide footer fragment.
+ * Metadata-independent: /content first (local preview), then root (DA/EDS).
+ * @returns {Promise<Element[]>}
+ */
+async function loadSharedFooter() {
+  try {
+    let resp = await fetch('/content/footer.plain.html');
+    if (!resp.ok) resp = await fetch('/footer.plain.html');
+    if (!resp.ok) return [];
+    return toSections(await resp.text(), resp.url);
+  } catch {
+    return [];
+  }
+}
+
+/** @returns {string|null} agency footer path, e.g. "/okdhs/footer" */
+function getAgencyFooterPath() {
+  const meta = getMetadata('agency-footer');
+  if (meta) {
+    try {
+      return new URL(meta, window.location).pathname.replace(/\.plain\.html$|\.html$/, '');
+    } catch {
+      /* fall through to path detection */
+    }
+  }
+  const segments = window.location.pathname.split('/').map((s) => s.replace(/\.html$/, ''));
+  const agency = segments.find((s) => AGENCIES.includes(s));
+  return agency ? `/${agency}/footer` : null;
+}
+
+/**
+ * Loads the agency footer fragment, trying the local preview location first.
+ * @param {string} path fragment path without extension
+ * @returns {Promise<Element[]>}
+ */
+async function loadAgencyFooter(path) {
+  if (!path) return [];
+  const candidates = path.startsWith('/content/') ? [path] : [`/content${path}`, path];
+  // eslint-disable-next-line no-restricted-syntax
+  for (const candidate of candidates) {
+    const url = `${candidate}.plain.html`;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const resp = await fetch(url);
+      // eslint-disable-next-line no-await-in-loop
+      if (resp.ok) return toSections(await resp.text(), resp.url);
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return [];
+}
+
+function el(tag, className, children = []) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+/** Links whose only content is an image (social icons, logos). */
+const isImageLink = (a) => !!a.querySelector('img') && !a.textContent.trim();
+
+/** Back-to-top links point at the page itself ("#" or "#top"). */
+const isBackToTop = (a) => /^#(top)?$/.test(a.getAttribute('href') || '');
+
+/**
+ * Builds the agency band: first section = brand row (logo + back to top),
+ * second = contact details, the rest = links (text lists and icon lists).
+ * @param {Element[]} sections
+ */
+function buildAgencyFooter(sections) {
+  const [brandSection, contactSection, ...linkSections] = sections;
+  const top = el('div', 'agency-footer-top');
+  if (brandSection) {
+    brandSection.querySelectorAll('a').forEach((a) => {
+      if (isBackToTop(a)) {
+        a.classList.add('agency-footer-back-to-top');
+        a.querySelectorAll('img').forEach((img) => { img.alt = ''; });
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.querySelector('header a[href], header button')?.focus({ preventScroll: true });
+        });
+        top.append(a);
+      } else if (isImageLink(a)) {
+        top.prepend(el('div', 'agency-footer-brand', [a]));
+      }
+    });
+  }
+
+  const contact = el('div', 'agency-footer-contact');
+  if (contactSection) contact.append(...contactSection.childNodes);
+
+  const links = el('div', 'agency-footer-links-column');
+  linkSections.forEach((section) => {
+    section.querySelectorAll(':scope > ul').forEach((ul) => {
+      const anchors = [...ul.querySelectorAll('a')];
+      const iconList = anchors.length && anchors.every(isImageLink);
+      ul.className = iconList ? 'agency-footer-social' : 'agency-footer-links';
+      if (iconList) {
+        anchors.forEach((a) => {
+          const img = a.querySelector('img');
+          a.setAttribute('aria-label', img?.alt || a.href);
+          a.target = '_blank';
+          a.rel = 'noopener';
+        });
+      }
+      links.append(ul);
+    });
+  });
+
+  const middle = el('div', 'agency-footer-middle', [contact, links]);
+  return el('div', 'agency-footer', [el('div', 'agency-footer-inner', [top, middle])]);
+}
+
+/**
+ * Builds the shared bottom bar: lists become the link row, paragraphs the copyright.
+ * @param {Element[]} sections
+ */
+function buildGlobalFooter(sections) {
+  const inner = el('div', 'global-footer-inner');
+  sections.forEach((section) => {
+    section.querySelectorAll(':scope > ul').forEach((ul) => {
+      ul.className = 'global-footer-links';
+      inner.append(ul);
+    });
+    section.querySelectorAll(':scope > p').forEach((p) => {
+      p.className = 'global-footer-copyright';
+      inner.append(p);
+    });
+  });
+  return el('div', 'global-footer', [inner]);
+}
 
 /**
  * loads and decorates the footer
  * @param {Element} block The footer block element
  */
 export default async function decorate(block) {
-  // load footer as fragment
-  const footerMeta = getMetadata('footer');
-  const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
-  const fragment = await loadFragment(footerPath);
+  const [agency, shared] = await Promise.all([
+    loadAgencyFooter(getAgencyFooterPath()),
+    loadSharedFooter(),
+  ]);
 
-  // decorate footer DOM
   block.textContent = '';
-  const footer = document.createElement('div');
-  while (fragment.firstElementChild) footer.append(fragment.firstElementChild);
-
-  block.append(footer);
+  const wrapper = el('div', 'footer-wrapper');
+  if (agency.length) wrapper.append(buildAgencyFooter(agency));
+  if (shared.length) wrapper.append(buildGlobalFooter(shared));
+  block.append(wrapper);
 }

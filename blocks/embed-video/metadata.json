@@ -1,0 +1,15 @@
+{
+  "variantName": "embed-video",
+  "baseBlock": "embed",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/okdhs.html",
+  "visualCharacteristics": "Responsive 16:9 YouTube/Vimeo video embed that fills its column, used in one half of a 50/50 split section with text in the other half.",
+  "contentPattern": [
+    ["Embed Video"],
+    ["video URL (optional poster image above)"]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use to place a YouTube or Vimeo video inline, typically beside a few paragraphs of text in a split section.",
+  "reuseGuidance": "Reuse for any single video embed that should fill its container width. Use the base embed for social posts or centered, width-capped media."
+}

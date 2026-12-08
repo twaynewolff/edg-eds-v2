@@ -1,0 +1,15 @@
+{
+  "variantName": "carousel-teaser",
+  "baseBlock": "carousel",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/okdhs.html",
+  "visualCharacteristics": "Multi-item teaser carousel: 3 teasers visible on desktop (2 on tablet, 1 on mobile); each teaser is an image on top, a large title and a small arrow CTA link; square prev/next arrows sit outside the track and scroll one teaser at a time. Usually placed in a light-grey section under an 'Announcements' heading.",
+  "contentPattern": [
+    ["Carousel Teaser"],
+    ["slide image", "slide text: heading, CTA link"]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a scrolling row of announcement or news teasers, each with an image, a headline and a single 'Learn More' style link.",
+  "reuseGuidance": "Reuse for any multi-item teaser rail with prev/next arrows. Use the base carousel for one full-width slide at a time with overlaid text."
+}
