@@ -1,0 +1,29 @@
+{
+  "variantName": "hero-search",
+  "baseBlock": "hero",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/health.html",
+  "visualCharacteristics": "Not hero-image-only (image-only strip, no text, under 80%): this is a 50/50 split hero with an h1, a working site-search bar, a scrolling row of \"Popular\" chip links and an autoplay video on the right. White. 50/50 split: left column has a 56px Montserrat SemiBold h1 on two lines, an outlined search bar (558x50) with a magnifier, then a bold \"Popular:\" label followed by a horizontally scrolling row of outlined 6px-radius chip links with prev/next arrows. Right column: autoplay muted looping MP4 (558x314, 6px radius) with custom play/pause/mute/captions controls; hidden on phone. On phone a different h1 shows (\"Leading Oklahoma to prosperity through health.\") and the \"Popular:\" label is hidden. The visual tree reports this band inside rc4 (#main > div.sok-container, hint block); it is split here into bands by spacing.",
+  "contentPattern": [
+    [
+      "Hero Search"
+    ],
+    [
+      "media: link to MP4 (or image)"
+    ],
+    [
+      "text: h1, search link [placeholder](search results URL), \"**Popular:**\" label + chip links"
+    ]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a page-top split hero with an h1, a site-search field (authored as a link to the search results page; the block renders a GET form sending q), an optional bold 'Popular:' label with chip links, and a muted looping autoplay video (authored as a link to an .mp4) or an image on the right.",
+  "reuseGuidance": "Reuse for any hero that pairs a heading with site search. Use hero-image-only for an image-only banner and the base hero for a full-bleed background image with text.",
+  "usageStats": {
+    "pagesUsing": [
+      "/health"
+    ],
+    "reuseCount": 0,
+    "lastUsed": "2026-12-08"
+  }
+}

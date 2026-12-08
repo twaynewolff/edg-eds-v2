@@ -292,3 +292,209 @@ footer .footer .agency-footer[data-agency="ohca"] .agency-footer-links a:any-lin
     letter-spacing: var(--letter-spacing);
   }
 }
+
+/* ---- Health (/health/footer): centred seal, contact + newsletter columns ---- */
+
+/* stylelint-disable no-descending-specificity --
+   every rule below is scoped to the Health band ([data-agency="health"]); the
+   selectors it is compared with (shared bar, OHCA band, contact vs lead column,
+   social vs text lists) never match the same elements */
+footer .agency-footer[data-agency="health"] {
+  padding: 30px 0 40px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-top {
+  justify-content: center;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-brand img {
+  width: 64px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-contact,
+footer .agency-footer[data-agency="health"] .agency-footer-lead {
+  text-align: center;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-contact {
+  margin: 30px 0 0;
+  padding: 0;
+}
+
+footer .agency-footer[data-agency="health"] h2 {
+  margin: 0 0 24px;
+  color: var(--inverse-text-color);
+  font-family: var(--body-font-family);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 27px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-contact p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-contact p + h2 {
+  margin-top: 38px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-contact p:has(> a:only-child) {
+  margin-top: 0;
+}
+
+footer .footer .agency-footer[data-agency="health"] a:any-link {
+  text-decoration: underline;
+}
+
+footer .footer .agency-footer[data-agency="health"] a:hover {
+  text-decoration: none;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-links-column {
+  margin: 30px 0 0;
+  border-top: 0;
+  padding: 0;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-lead {
+  margin-bottom: 13px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-lead h2 {
+  margin-bottom: 20px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-lead p {
+  margin: 0 0 25px;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+footer .footer .agency-footer[data-agency="health"] a.agency-footer-button:any-link {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 16px 24px;
+  background-color: var(--background-color);
+  color: #000;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+footer .footer .agency-footer[data-agency="health"] a.agency-footer-button:hover {
+  background-color: var(--light-color);
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-links li {
+  margin-bottom: 30px;
+  line-height: 30px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-links a:any-link {
+  line-height: 30px;
+}
+
+/* the second list: larger single-column links */
+footer .footer .agency-footer[data-agency="health"] ul:nth-of-type(2) {
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+footer .agency-footer[data-agency="health"] ul:nth-of-type(2) li {
+  width: auto;
+  margin: 0;
+  line-height: 27px;
+}
+
+footer .agency-footer[data-agency="health"] ul:nth-of-type(2) a:any-link {
+  font-size: 18px;
+  line-height: 27px;
+}
+
+footer .footer .agency-footer[data-agency="health"] .agency-footer-social {
+  justify-content: center;
+  gap: 14px;
+}
+
+footer .agency-footer[data-agency="health"] .agency-footer-social li {
+  margin: 0 0 15px;
+}
+
+@media (width >= 900px) {
+  footer .agency-footer[data-agency="health"] {
+    padding: 60px 0 98px;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-brand img {
+    width: 160px;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-middle {
+    margin-top: 60px;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-contact,
+  footer .agency-footer[data-agency="health"] .agency-footer-lead {
+    text-align: left;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-contact {
+    flex: 0 0 481px;
+    margin: 0;
+    border-right: 0;
+  }
+
+  footer .agency-footer[data-agency="health"] h2 {
+    margin-bottom: 26px;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-contact p + h2 {
+    margin-top: 42px;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-links-column {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 333px 1fr;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    margin: 0;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-lead {
+    grid-column: 1 / -1;
+  }
+
+  footer .agency-footer[data-agency="health"] .agency-footer-lead p {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  footer .footer .agency-footer[data-agency="health"] ul:nth-of-type(1) {
+    grid-row: span 2;
+    align-content: flex-start;
+    max-width: 250px;
+    margin: 0;
+  }
+
+  footer .footer .agency-footer[data-agency="health"] ul:nth-of-type(2) {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  footer .agency-footer[data-agency="health"] ul:nth-of-type(2) li {
+    margin-bottom: 10px;
+  }
+
+  footer .footer .agency-footer[data-agency="health"] .agency-footer-social {
+    justify-content: flex-start;
+    gap: 18px;
+    height: auto;
+  }
+}
+
+/* stylelint-enable no-descending-specificity */

@@ -3,20 +3,24 @@
   "baseBlock": "cards",
   "canonicalModel": "standalone",
   "sourceUrl": "https://oklahoma.gov/okdhs.html",
-  "visualCharacteristics": "Text-only service tiles (title, blurb, chevron link) in a 4-up row that overlaps the hero banner above; tiles are equal height with the link aligned at the bottom, and the tile changes color on hover. Option 'audience': tinted photo-background tiles (image cell), centered uppercase white title, white button with chevron, no description, no hover color change.",
+  "visualCharacteristics": "Text-only service tiles (title, blurb, chevron link) in a 4-up row that overlaps the hero banner above; tiles are equal height with the link aligned at the bottom, and the tile changes color on hover. Option 'audience': tinted photo-background tiles (image cell), centered uppercase white title, white button with chevron, no description, no hover color change. Option 'pill': photo cards (image cell fills the card) with 40px rounded corners and the title link in a translucent white pill at the bottom; whole card links; one row (3 across), no overlap with the section above, scrolls horizontally on phones; hover adds a shadow and turns the pill blue.",
   "contentPattern": [
     [
       "Cards Service Tile"
     ],
     [
-      "tile image (optional; required for the audience option)",
-      "card text: h2 title, paragraph (default only), link"
+      "tile image (optional; required for the audience and pill options)",
+      "card text: h2 title, paragraph (default only), link (pill: the title link only)"
     ]
   ],
   "options": [
     {
       "class": "audience",
       "label": "Audience"
+    },
+    {
+      "class": "pill",
+      "label": "Pill"
     }
   ],
   "variants": {
@@ -29,15 +33,21 @@
       "authoredAs": "Cards Service Tile (audience)",
       "sourceUrl": "https://oklahoma.gov/ohca.html",
       "visualCharacteristics": "Tinted photo-background tiles (image cell), centered uppercase white 24px title, white button with dark grey text and chevron, no description, no hover color change; 229px tall; overlaps the light-blue band above."
+    },
+    "pill": {
+      "authoredAs": "Cards Service Tile (pill)",
+      "sourceUrl": "https://oklahoma.gov/health.html",
+      "visualCharacteristics": "Photo cards (352x288 desktop) with 40px rounded corners; the image cell fills the card; the title link sits in a translucent white (78%) 50px-radius pill at the bottom with 21px bold dark text; the whole card is clickable; one row (3 across), 240x224 cards scrolling horizontally edge to edge up to 1024px; no overlap with the section above; on hover/focus a grey drop shadow and the pill turns blue (#0066a6) with white text."
     }
   },
   "memberVariantIds": [],
-  "usage": "Use for a short row (typically four) of primary service entry points, each with a heading, a one-line description and a single link. With the 'audience' option, use for a row of audience entry points (photo tile, title and one button, no description).",
-  "reuseGuidance": "Reuse for text-only task tiles. Use the base cards block when each card leads with an image. Use the 'audience' option, not a new block, for photo-background entry tiles that share the 4-up overlapping layout.",
+  "usage": "Use for a short row (typically four) of primary service entry points, each with a heading, a one-line description and a single link. With the 'audience' option, use for a row of audience entry points (photo tile, title and one button, no description). With the 'pill' option, use for a row of photo link cards (image and one title link) such as 'Popular Services'.",
+  "reuseGuidance": "Reuse for text-only task tiles. Use the base cards block when each card leads with an image. Use the 'audience' option, not a new block, for photo-background entry tiles that share the 4-up overlapping layout. Use the 'pill' option for photo cards with the title in a white pill that do not overlap the section above.",
   "usageStats": {
     "pagesUsing": [
       "/okdhs",
-      "/ohca"
+      "/ohca",
+      "/health"
     ],
     "reuseCount": 1,
     "lastUsed": "2026-12-08"

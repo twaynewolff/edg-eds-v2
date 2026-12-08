@@ -26,6 +26,13 @@ function toSections(html, url) {
     img.src = new URL(img.getAttribute('src'), base).href;
     img.loading = 'lazy';
   });
+  // published fragments wrap images in <picture>: resolve each <source> too
+  wrapper.querySelectorAll('source[srcset]').forEach((source) => {
+    source.srcset = source.getAttribute('srcset').split(',').map((candidate) => {
+      const [src, ...descriptors] = candidate.trim().split(/\s+/);
+      return [new URL(src, base).href, ...descriptors].join(' ');
+    }).join(', ');
+  });
   return [...wrapper.children].filter((child) => child.tagName === 'DIV');
 }
 
@@ -104,8 +111,11 @@ const isImageLink = (a) => !!a.querySelector('img') && !a.textContent.trim();
 const isBackToTop = (a) => !isImageLink(a);
 
 /**
- * Builds the agency band: first section = brand row (logo + back to top),
+ * Builds the agency band: first section = brand row (logo, linked or not, + back to top),
  * second = contact details, the rest = links (text lists and icon lists).
+ * Text-only sections before the first list (e.g. a newsletter call to action) lead
+ * the links column; text-only sections after the lists are fine print.
+ * A link authored bold is a button.
  * @param {Element[]} sections
  */
 function buildAgencyFooter(sections) {
@@ -126,6 +136,10 @@ function buildAgencyFooter(sections) {
         top.prepend(el('div', 'agency-footer-brand', [a]));
       }
     });
+    // an unlinked logo (e.g. an accreditation seal)
+    const image = !top.querySelector('.agency-footer-brand')
+      && (brandSection.querySelector('picture') || brandSection.querySelector('img'));
+    if (image) top.prepend(el('div', 'agency-footer-brand', [image]));
   }
 
   const contact = el('div', 'agency-footer-contact');
@@ -133,12 +147,17 @@ function buildAgencyFooter(sections) {
 
   const links = el('div', 'agency-footer-links-column');
   const captions = [];
+  let seenList = false;
   linkSections.forEach((section) => {
-    // a section without lists is fine print shown under the columns
+    // a section without lists leads the links column (before the lists)
+    // or is fine print shown under the columns (after them)
     if (!section.querySelector(':scope > ul')) {
-      if (section.textContent.trim()) captions.push(el('div', 'agency-footer-caption', [...section.childNodes]));
+      if (!section.textContent.trim()) return;
+      if (seenList) captions.push(el('div', 'agency-footer-caption', [...section.childNodes]));
+      else links.append(el('div', 'agency-footer-lead', [...section.childNodes]));
       return;
     }
+    seenList = true;
     section.querySelectorAll(':scope > ul').forEach((ul) => {
       const anchors = [...ul.querySelectorAll('a')];
       const iconList = anchors.length && anchors.every(isImageLink);
@@ -153,6 +172,10 @@ function buildAgencyFooter(sections) {
       }
       links.append(ul);
     });
+  });
+
+  [top, contact, links].forEach((part) => {
+    part.querySelectorAll('strong > a:only-child, b > a:only-child').forEach((a) => a.classList.add('agency-footer-button'));
   });
 
   const middle = el('div', 'agency-footer-middle', [contact, links]);

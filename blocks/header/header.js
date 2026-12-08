@@ -25,6 +25,13 @@ function toSections(html, url) {
   wrapper.querySelectorAll('img[src]').forEach((img) => {
     img.src = new URL(img.getAttribute('src'), base).href;
   });
+  // published fragments wrap images in <picture>: resolve each <source> too
+  wrapper.querySelectorAll('source[srcset]').forEach((source) => {
+    source.srcset = source.getAttribute('srcset').split(',').map((candidate) => {
+      const [src, ...descriptors] = candidate.trim().split(/\s+/);
+      return [new URL(src, base).href, ...descriptors].join(' ');
+    }).join(', ');
+  });
   return [...wrapper.children].filter((el) => el.tagName === 'DIV');
 }
 
@@ -138,15 +145,23 @@ function buildSearchForm(link) {
 }
 
 /**
- * Converts search links in a tools container into search forms. On mobile the
- * form is hidden behind an icon toggle and opens over the agency bar.
+ * Converts icon-only search links in a tools container into search forms. On
+ * mobile the form is hidden behind an icon toggle and opens over the agency bar.
+ * A search link with visible text (e.g. "Search") stays a plain link.
+ * Other tools: an icon + text link keeps its icon; a bold link is a button.
  * @param {Element} tools tools container
  * @param {Element} nav the agency nav (receives the .search-open state)
  */
 function decorateTools(tools, nav) {
   tools.querySelectorAll('a[href]').forEach((link) => {
+    const iconOnly = !link.textContent.trim();
+    if (!iconOnly) {
+      link.classList.add(link.closest('strong') ? 'nav-tool-button' : 'nav-tool-link');
+      link.querySelectorAll('img').forEach((img) => { img.alt = ''; });
+      return;
+    }
     const isSearch = /\/search(\.html)?$/.test(new URL(link.href).pathname)
-      || /search/i.test(link.querySelector('img')?.alt || link.textContent);
+      || /search/i.test(link.querySelector('img')?.alt || '');
     if (!isSearch) return;
     const icon = link.querySelector('img');
     const holder = link.closest('p') || link;
@@ -223,7 +238,8 @@ function findItemLink(item) {
 function wrapItemLabel(item) {
   const nodes = [];
   [...item.childNodes].some((node) => {
-    if (node.nodeType === Node.ELEMENT_NODE && node.matches('ul, ol')) return true;
+    // the label is the inline content before any sub-list or block (e.g. a description)
+    if (node.nodeType === Node.ELEMENT_NODE && node.matches('ul, ol, p, div')) return true;
     nodes.push(node);
     return false;
   });
@@ -312,11 +328,121 @@ function setupOverflow(sections) {
 /**
  * Document Authoring delivers list items with their inline content wrapped in a
  * paragraph (`<li><p><a>Label</a></p><ul>…</ul></li>`), while a local fragment has
- * `<li><a>Label</a><ul>…</ul></li>`. Unwrap those paragraphs so both look the same.
+ * `<li><a>Label</a><ul>…</ul></li>`. Unwrap the leading label paragraph so both look
+ * the same; later paragraphs (e.g. a category description) stay paragraphs.
  * @param {Element} list
  */
 function unwrapItemParagraphs(list) {
-  list.querySelectorAll('li > p').forEach((p) => p.replaceWith(...p.childNodes));
+  list.querySelectorAll('li').forEach((li) => {
+    const first = li.firstElementChild;
+    if (!first || first.tagName !== 'P') return;
+    // only when nothing but whitespace precedes it (i.e. it holds the item's label)
+    const nodes = [...li.childNodes];
+    const before = nodes.slice(0, nodes.indexOf(first));
+    if (before.some((n) => n.textContent.trim())) return;
+    first.replaceWith(...first.childNodes);
+  });
+}
+
+/**
+ * Megamenu (three levels: menu > categories > links). The categories show as a
+ * list on the left; the selected category's title, description and links show on
+ * the right. On mobile the same content is a nested accordion.
+ * @param {Element} item the top-level item
+ * @param {Element} subList its category list
+ * @param {Element} sections nav sections container
+ */
+function buildMegaPanel(item, subList, sections) {
+  item.classList.add('nav-mega');
+  const panel = document.createElement('div');
+  panel.className = 'nav-mega-panel';
+  const inner = document.createElement('div');
+  inner.className = 'nav-mega-inner';
+  const cats = document.createElement('ul');
+  cats.className = 'nav-mega-cats';
+  const detail = document.createElement('div');
+  detail.className = 'nav-mega-detail';
+  inner.append(cats, detail);
+  panel.append(inner);
+
+  const select = (cat, button) => {
+    cats.querySelectorAll('.nav-mega-cat').forEach((b) => b.removeAttribute('aria-current'));
+    button.setAttribute('aria-current', 'true');
+    const link = findItemLink(cat);
+    const title = document.createElement(link ? 'a' : 'span');
+    title.className = 'nav-mega-title';
+    if (link) title.href = link.href;
+    title.textContent = (link || cat.querySelector(':scope > .nav-item-label'))?.textContent.trim() || button.textContent;
+    const parts = [title];
+    cat.querySelectorAll(':scope > p').forEach((p) => {
+      const desc = p.cloneNode(true);
+      desc.className = 'nav-mega-desc';
+      parts.push(desc);
+    });
+    const links = cat.querySelector(':scope > ul');
+    if (links) {
+      const list = links.cloneNode(true);
+      list.className = 'nav-mega-links';
+      list.removeAttribute('id');
+      parts.push(list);
+    }
+    detail.replaceChildren(...parts);
+  };
+
+  let first = null;
+  [...subList.children].forEach((cat, i) => {
+    const catList = cat.querySelector(':scope > ul');
+    const catLink = findItemLink(cat);
+    const catLabel = catLink ? null : wrapItemLabel(cat);
+    const text = (catLink || catLabel)?.textContent.trim() || '';
+    const li = document.createElement('li');
+    if (!catList && catLink) {
+      // a category without links is a direct link
+      const a = document.createElement('a');
+      a.href = catLink.href;
+      a.className = 'nav-mega-cat-link';
+      a.textContent = text;
+      li.append(a);
+      cats.append(li);
+      return;
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nav-mega-cat';
+    button.textContent = text;
+    button.addEventListener('click', () => select(cat, button));
+    li.append(button);
+    cats.append(li);
+    if (!first) first = () => select(cat, button);
+
+    // mobile: the category expands its links in place
+    if (catList) {
+      cat.classList.add('nav-cat');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'nav-cat-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      catList.id = catList.id || `${subList.id}-cat-${i}`;
+      toggle.setAttribute('aria-controls', catList.id);
+      toggle.setAttribute('aria-label', `${text} links`);
+      catList.before(toggle);
+      const toggleCat = () => {
+        const open = !cat.classList.contains('is-open');
+        cat.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+      toggle.addEventListener('click', toggleCat);
+      catLabel?.addEventListener('click', toggleCat);
+    }
+  });
+  first?.();
+  subList.after(panel);
+  // a click outside the open megamenu closes it (desktop)
+  document.addEventListener('click', (e) => {
+    if (isDesktop.matches && item.classList.contains('is-open') && !item.contains(e.target)) {
+      closeAllDrops(sections);
+    }
+  });
 }
 
 /**
@@ -362,6 +488,14 @@ function decorateSections(sections) {
     toggle.addEventListener('click', toggleItem);
     // a label without its own link expands its sub-list on tap (mobile)
     textLabel?.addEventListener('click', () => { if (!isDesktop.matches) toggleItem(); });
+
+    // three levels (categories with their own lists or descriptions): megamenu,
+    // opened by its toggle on desktop (not on hover, as on the source)
+    const isMega = [...subList.children].some((cat) => cat.querySelector(':scope > ul, :scope > p'));
+    if (isMega) {
+      buildMegaPanel(item, subList, sections);
+      return;
+    }
     item.addEventListener('mouseenter', () => {
       if (!isDesktop.matches) return;
       closeAllDrops(sections, item);
@@ -429,10 +563,12 @@ function toggleMenu(nav, button, forceExpanded = null) {
  * @param {Element} block The header block element
  */
 export default async function decorate(block) {
+  const agencyPath = getAgencyNavPath();
   const [shared, agency] = await Promise.all([
     loadSharedNav(),
-    loadAgencyNav(getAgencyNavPath()),
+    loadAgencyNav(agencyPath),
   ]);
+  const agencyName = (agencyPath || '').split('/').find((s) => AGENCIES.includes(s));
 
   block.textContent = '';
   const navWrapper = document.createElement('div');
@@ -464,6 +600,7 @@ export default async function decorate(block) {
     const nav = document.createElement('nav');
     nav.id = 'nav';
     nav.className = 'agency-nav';
+    if (agencyName) nav.dataset.agency = agencyName;
     nav.setAttribute('aria-label', 'Main');
     nav.setAttribute('aria-expanded', 'false');
 

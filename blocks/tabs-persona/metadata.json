@@ -1,0 +1,27 @@
+{
+  "variantName": "tabs-persona",
+  "baseBlock": "tabs",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/health.html",
+  "visualCharacteristics": "No existing tabs variant. Pill-shaped tab buttons (active solid #004e9a) in a horizontally scrolling row next to an inline \"I am a...\" heading; each panel is a row of photo-pill cards (same look as cards-photo-pill). Full-bleed light grey band (#f4f4f4, painted by the inner .cmp-container, 1440 wide; no dark divider). One row: h2 \"I am a...\" (24px Montserrat SemiBold) on the left, then 5 tab buttons (5px radius, 50px tall; active = solid #004e9a with white text, others outlined grey) with a next arrow; the button row scrolls horizontally. Under it, the active panel shows 4 photo cards (256x256, 40px radius, white pill title) in one row.",
+  "contentPattern": [
+    [
+      "Tabs Persona"
+    ],
+    [
+      "tab label",
+      "tab content: one image + linked title per card (4 cards)"
+    ]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for an audience/persona switcher: one row per tab (label | panel), each panel holding image + linked title pairs that render as photo cards with the title in a white pill.",
+  "reuseGuidance": "Reuse for tabbed sets of photo link cards. Panels without image + link pairs keep their authored content, so it also works as a plain tabs block. For a single untabbed row of photo cards use cards-service-tile (pill).",
+  "usageStats": {
+    "pagesUsing": [
+      "/health"
+    ],
+    "reuseCount": 0,
+    "lastUsed": "2026-12-08"
+  }
+}

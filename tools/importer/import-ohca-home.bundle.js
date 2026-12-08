@@ -141,8 +141,104 @@ var CustomImportScript = (() => {
     first.replaceWith(block);
     tiles.slice(1).forEach((tile) => tile.remove());
   }
+  var PILL_CARD = "a.sok-image-card";
+  var PILL_IMAGES = {
+    immunizations: "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/redesign/personas/72ppi/healthcare-provider/Provider%20-%20Immunizations.png",
+    "viral view": "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/redesign/popular/150ppi/Popular%20-%20Viral%20View%20-%20Desktop.png",
+    "birth & death certificates": "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/homepage-images/AdobeStock_441151021.jpeg"
+  };
+  var PILL_IMAGE_LIST = Object.values(PILL_IMAGES);
+  function isPillContainer(el) {
+    if (!el || el.nodeType !== 1 || !el.classList) return false;
+    if (el.classList.contains("image-card")) return true;
+    return !!el.querySelector(PILL_CARD);
+  }
+  function cleanText(el) {
+    return (el && el.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function publicHref(href) {
+    if (!href) return href;
+    const m = href.match(/^(?:https?:\/\/[^/]+)?\/content\/sok-wcm\/en(\/[^?#]*)?([?#].*)?$/i);
+    if (!m) return href;
+    let p = (m[1] || "/").replace(/\/+$/, "") || "/";
+    if (p !== "/" && !/\.[a-z0-9]+$/i.test(p.split("/").pop())) p += ".html";
+    return p + (m[2] || "");
+  }
+  function styleBackgroundUrl(el) {
+    if (!el || el.nodeType !== 1) return "";
+    let url = backgroundImageUrl(el);
+    if (!url) {
+      try {
+        const view = el.ownerDocument && el.ownerDocument.defaultView;
+        const bg = view && view.getComputedStyle ? view.getComputedStyle(el).backgroundImage : "";
+        const m = (bg || "").match(/url\(\s*(['"]?)([^'")]+)\1\s*\)/i);
+        if (m) url = m[2].trim();
+      } catch (e) {
+      }
+    }
+    if (!url) {
+      url = el.getAttribute("data-background-image") || el.getAttribute("data-bg") || el.getAttribute("data-src") || "";
+    }
+    return url;
+  }
+  function pillImageUrl(card, title, index) {
+    const img = card.querySelector("img");
+    if (img && img.getAttribute("src") && !/^data:/i.test(img.getAttribute("src"))) return img.getAttribute("src");
+    const nodes = [card, ...card.querySelectorAll("*")];
+    for (let i = 0; i < nodes.length; i += 1) {
+      const url = styleBackgroundUrl(nodes[i]);
+      if (url && !/^data:/i.test(url)) return url;
+    }
+    return PILL_IMAGES[title.toLowerCase()] || PILL_IMAGE_LIST[index] || "";
+  }
+  function absoluteAsset(url) {
+    if (/^\/content\/dam\//i.test(url)) return `https://oklahoma.gov${url}`;
+    return url;
+  }
+  function parsePill(element, document) {
+    const container = element.classList.contains("image-card") ? element : element.closest && element.closest(".image-card") || element;
+    const cards = [...container.querySelectorAll(PILL_CARD)];
+    const cells = [];
+    cards.forEach((card, index) => {
+      const titleEl = card.querySelector(".sok-image-card__button");
+      const title = cleanText(titleEl) || cleanText(card);
+      const href = publicHref(card.getAttribute("href") || "");
+      const src = absoluteAsset(pillImageUrl(card, title, index));
+      let imageCell = "";
+      if (src) {
+        const image = document.createElement("img");
+        image.src = src;
+        if (title) image.alt = title;
+        imageCell = image;
+      }
+      let textCell = "";
+      if (title || href) {
+        const p = document.createElement("p");
+        if (href) {
+          const a = document.createElement("a");
+          a.href = href;
+          a.textContent = title || href;
+          p.append(a);
+        } else {
+          p.textContent = title;
+        }
+        textCell = p;
+      }
+      if (imageCell || textCell) cells.push([imageCell, textCell]);
+    });
+    if (!cells.length) return;
+    const block = WebImporter.Blocks.createBlock(document, { name: "Cards Service Tile (pill)", cells });
+    container.replaceWith(block);
+  }
   function parse(element, { document }) {
     if (!element || !element.parentElement || !element.isConnected) return;
+    if (!isTile(element) && isPillContainer(element)) {
+      try {
+        parsePill(element, document);
+      } catch (e) {
+      }
+      return;
+    }
     if (!isTile(element) && isAudienceTile(element)) {
       try {
         parseAudience(element, document);
@@ -191,14 +287,14 @@ var CustomImportScript = (() => {
     const name = [...i.classList].find((c) => c.startsWith("fa-") && !FA_MODIFIER.test(c));
     return name ? name.slice(3).toLowerCase() : "";
   }
-  function cleanText(text) {
+  function cleanText2(text) {
     return (text || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
   }
   function buildLinkParagraph(p, document) {
     const links = [...p.querySelectorAll("a[href]")];
     const para = document.createElement("p");
     if (!links.length) {
-      const text = cleanText(p.textContent);
+      const text = cleanText2(p.textContent);
       if (!text) return null;
       para.textContent = text;
       return para;
@@ -206,7 +302,7 @@ var CustomImportScript = (() => {
     links.forEach((link, idx) => {
       const a = document.createElement("a");
       a.href = link.getAttribute("href");
-      a.textContent = cleanText(link.textContent) || link.getAttribute("title") || link.getAttribute("href");
+      a.textContent = cleanText2(link.textContent) || link.getAttribute("title") || link.getAttribute("href");
       if (link.getAttribute("title")) a.title = link.getAttribute("title");
       if (idx) para.append(document.createTextNode(" "));
       para.append(a);
@@ -234,7 +330,7 @@ var CustomImportScript = (() => {
     const text = [];
     const headingWrap = card.querySelector(".cmp-card__heading") || card;
     const heading = headingWrap.querySelector("h1, h2, h3, h4, h5, h6");
-    const title = heading ? cleanText(heading.textContent) : "";
+    const title = heading ? cleanText2(heading.textContent) : "";
     if (title) {
       const h2 = document.createElement("h2");
       h2.textContent = title;
@@ -250,7 +346,7 @@ var CustomImportScript = (() => {
       const label = button.querySelector(".cmp-button__text");
       const a = document.createElement("a");
       a.href = button.getAttribute("href");
-      a.textContent = cleanText((label || button).textContent) || title || button.getAttribute("href");
+      a.textContent = cleanText2((label || button).textContent) || title || button.getAttribute("href");
       const strong = document.createElement("strong");
       strong.append(a);
       const p = document.createElement("p");
@@ -299,7 +395,7 @@ var CustomImportScript = (() => {
   function isItem(el) {
     return !!(el && el.nodeType === 1 && el.classList && el.classList.contains("responsivegrid") && el.querySelector(HEADINGS) && el.querySelector(".cmp-text p"));
   }
-  function cleanText2(text) {
+  function cleanText3(text) {
     return (text || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
   }
   function itemButtons(item) {
@@ -307,7 +403,7 @@ var CustomImportScript = (() => {
   }
   function buildButtonParagraph(link, document) {
     const label = link.querySelector(".cmp-button__text");
-    const text = cleanText2((label || link).textContent) || link.getAttribute("href");
+    const text = cleanText3((label || link).textContent) || link.getAttribute("href");
     const a = document.createElement("a");
     a.href = link.getAttribute("href");
     a.textContent = text;
@@ -325,7 +421,7 @@ var CustomImportScript = (() => {
     const cell = [];
     const buttons = itemButtons(item);
     const heading = item.querySelector(HEADINGS);
-    const title = heading ? cleanText2(heading.textContent) : "";
+    const title = heading ? cleanText3(heading.textContent) : "";
     if (title) {
       const h3 = document.createElement("h3");
       h3.textContent = title;
@@ -335,7 +431,7 @@ var CustomImportScript = (() => {
       if (node.closest("li") && node.tagName === "P") return;
       if (buttons.some((b) => node.contains(b))) return;
       if (heading && heading.contains(node)) return;
-      if (!cleanText2(node.textContent) && !node.querySelector("img")) return;
+      if (!cleanText3(node.textContent) && !node.querySelector("img")) return;
       const clone = document.createElement(node.tagName.toLowerCase());
       clone.innerHTML = node.innerHTML.replace(/&nbsp;/g, " ").trim().replace(/^(\s*<br\s*\/?>)+/i, "").replace(/(<br\s*\/?>\s*)+$/i, "");
       cell.push(clone);
@@ -381,6 +477,7 @@ var CustomImportScript = (() => {
     ".cmp-carousel",
     ".cmp-embed"
   ].join(", ");
+  var KEEP_EMBED_SCOPES = "#container-d8762f2899";
   function removeAll(root, selector) {
     let nodes = [];
     try {
@@ -422,6 +519,7 @@ var CustomImportScript = (() => {
       removeAll(root, ".lastModifiedDate");
       removeAll(root, 'body > img[src^="data:image/svg+xml"]');
       [...root.querySelectorAll(".embed")].forEach((embed) => {
+        if (embed.closest(KEEP_EMBED_SCOPES)) return;
         if (!embed.querySelector("iframe")) embed.remove();
       });
       const dupTitle = root.querySelector("#title-f265b4cd9d");

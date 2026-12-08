@@ -465,6 +465,109 @@ header .nav-drop-panel a:hover {
   color: #000;
 }
 
+/* megamenu (three levels): on mobile a nested accordion; the desktop panel is hidden */
+header .nav-mega-panel {
+  display: none;
+}
+
+header .nav-drop-panel > .nav-cat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0;
+}
+
+header .nav-cat > a:any-link,
+header .nav-cat > .nav-item-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+header .nav-cat > .nav-item-label {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 12px 15px;
+  color: var(--dark-color);
+  font-size: 18px;
+  line-height: 27px;
+  cursor: pointer;
+}
+
+header .nav-cat > p {
+  display: none;
+}
+
+header .nav-cat-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 10px 0 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+header .nav-cat-toggle::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+header .nav-cat.is-open > .nav-cat-toggle::after {
+  transform: translateY(3px) rotate(-135deg);
+}
+
+header .nav-cat > ul {
+  display: none;
+  flex-basis: 100%;
+}
+
+header .nav-cat.is-open > ul {
+  display: block;
+}
+
+header .nav-cat > ul > li {
+  border-top: 1px solid #c8c8c8;
+}
+
+header .nav-cat > ul a:any-link {
+  padding-left: 30px;
+  font-weight: 400;
+}
+
+
+/* tool links with an icon and text (e.g. Health "Find a location", "Search");
+   mobile shows the icon only, and the bold "Help" button only on desktop */
+header .nav-tools p + p {
+  margin-left: 10px;
+}
+
+header .nav-tools a.nav-tool-link:any-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dark-color);
+  font-size: 0;
+}
+
+header .nav-tools a.nav-tool-link img {
+  width: 30px;
+  height: 30px;
+}
+
+header .nav-tools p:has(> strong > .nav-tool-button) {
+  display: none;
+}
+
 @media (width >= 1200px) {
   header .global-tools a:any-link {
     font-size: 16px;
@@ -690,4 +793,192 @@ header .nav-drop-panel a:hover {
   header .nav-more-panel a:hover {
     color: #000;
   }
+
+  /* tools: icon + text links and the pill "Help" button */
+  header .nav-tools p + p {
+    margin-left: 32px;
+  }
+
+  header .nav-tools a.nav-tool-link:any-link {
+    gap: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  header .nav-tools a.nav-tool-link:hover {
+    color: #000;
+    text-decoration: none;
+  }
+
+  header .nav-tools p:has(> strong > .nav-tool-button) {
+    display: block;
+  }
+
+  header .nav-tools a.nav-tool-button:any-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 50px;
+    padding: 12.8px 48px;
+    background-color: var(--brand-color);
+    color: var(--inverse-text-color);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+  }
+
+  header .nav-tools a.nav-tool-button:hover {
+    background-color: var(--brand-accent-color);
+    text-decoration: none;
+  }
+
+  /* megamenu: opened by its (visible) chevron; the panel spans the agency nav */
+  header .nav-list > .nav-mega {
+    position: static;
+    padding-right: 15px;
+  }
+
+  header .nav-mega > .nav-drop-toggle,
+  header .nav-mega > .nav-drop-toggle:focus-visible {
+    position: static;
+    width: 20px;
+    height: 64px;
+    margin-left: 9px;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  header .nav-drop.nav-mega > .nav-drop-panel,
+  header .nav-drop.nav-mega:hover > .nav-drop-panel,
+  header .nav-drop.nav-mega:focus-within > .nav-drop-panel,
+  header .nav-drop.nav-mega.is-open > .nav-drop-panel {
+    display: none;
+  }
+
+  header .nav-mega-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 10;
+    border-bottom: 3px solid var(--dark-color);
+    background-color: var(--light-color);
+  }
+
+  header .nav-mega.is-open .nav-mega-panel {
+    display: block;
+  }
+
+  header .nav-mega-inner {
+    box-sizing: border-box;
+    display: flex;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 19px 0 30px;
+  }
+
+  header .nav-mega-inner .nav-mega-cats {
+    flex: none;
+    width: 359px;
+    margin: 0 0 0 -12px;
+    border-right: 1px solid #c8c8c8;
+    padding: 0;
+    list-style: none;
+  }
+
+  header .nav-mega-cat,
+  header .nav-mega-cats a.nav-mega-cat-link:any-link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 50px;
+    margin: 0;
+    border: 0;
+    padding: 10px;
+    background: none;
+    color: #000;
+    font-family: var(--body-font-family);
+    font-size: 16px;
+    line-height: 24px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  header .nav-mega-cat::after,
+  header .nav-mega-cats a.nav-mega-cat-link::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin: 0 8px 0 10px;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+    transform: rotate(-45deg);
+  }
+
+  header .nav-mega-cat:hover,
+  header .nav-mega-cats a.nav-mega-cat-link:hover {
+    background-color: rgb(24 123 192 / 12%);
+    text-decoration: none;
+  }
+
+  header .nav-mega-cat[aria-current="true"] {
+    border-left: 5px solid var(--brand-accent-color);
+    background-color: rgb(24 123 192 / 27%);
+    font-weight: 700;
+  }
+
+  header .nav-mega-detail {
+    flex: 1;
+    padding: 2px 27px;
+  }
+
+  header .nav-mega-title {
+    color: var(--dark-color);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 27px;
+  }
+
+  header a.nav-mega-title:any-link {
+    text-decoration: underline;
+  }
+
+  header .nav-mega-detail .nav-mega-desc {
+    max-width: 702px;
+    margin: 10px 0 0;
+    color: var(--dark-color);
+    font-size: 16.2px;
+    line-height: 22.68px;
+  }
+
+  header .nav-mega-detail .nav-mega-links {
+    display: grid;
+    grid-template-columns: repeat(3, 266px);
+    row-gap: 19px;
+    margin: 30px 0 0 -4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  header .nav-mega-links a:any-link {
+    display: inline-block;
+    min-height: 40px;
+    padding: 0;
+    color: var(--dark-color);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 27px;
+  }
+
+  header .nav-mega-links a:hover {
+    color: #000;
+    text-decoration: none;
+  }
+}
+
+/* Health: the logo keeps its full 200 x 70 size on mobile too */
+header .agency-nav[data-agency="health"] .nav-brand img {
+  height: 70px;
 }

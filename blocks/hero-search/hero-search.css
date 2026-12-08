@@ -1,0 +1,323 @@
+/*
+ * Hero (search) block. Values from https://oklahoma.gov/health.html
+ * (#container-d8762f2899 text column + #container-315d1319b5 video column).
+ * Source breakpoints: phone < 768px, tablet up to 1200px (single column,
+ * centred heading, video hidden), "Popular:" label + arrows above 1024px.
+ */
+.hero-search {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+  align-items: start;
+  padding-top: 60px;
+}
+
+.hero-search .hero-search-content {
+  min-width: 0;
+  padding-top: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: normal;
+  color: var(--text-color-strong);
+}
+
+/* heading: tablet/phone style is centred (source mobile hero heading) */
+.hero-search .hero-search-content h1 {
+  margin: 0;
+  padding: 0 0 30px;
+  color: #000;
+  font-family: var(--heading-font-family);
+  font-size: 32px;
+  font-weight: var(--heading-font-weight);
+  line-height: 38.4px;
+  letter-spacing: 0.38px;
+  text-align: center;
+}
+
+/* search field */
+.hero-search .hero-search-form {
+  display: flex;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 50px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid #8d8d8d;
+  border-radius: 6px;
+  background-color: var(--light-color);
+}
+
+.hero-search .hero-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hero-search .hero-search-form input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 15px;
+  border: 0;
+  background: transparent;
+  color: #000;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.hero-search .hero-search-form input::placeholder {
+  color: #757575;
+  opacity: 1;
+}
+
+.hero-search .hero-search-form input:focus {
+  outline: 3px solid rgb(59 156 213);
+}
+
+.hero-search .hero-search-form input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.hero-search .hero-search-submit {
+  flex: 0 0 42px;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+/* Font Awesome "magnifying-glass": bold on phone/tablet, thin on desktop
+   with the bold weight on hover (as source) */
+.hero-search .hero-search-submit::before {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: auto;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path d='M432 272C432 183.6 360.4 112 272 112C183.6 112 112 183.6 112 272C112 360.4 183.6 432 272 432C360.4 432 432 360.4 432 272zM401.1 435.1C365.7 463.2 320.8 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272C480 320.8 463.2 365.7 435.1 401.1L569 535C578.4 544.4 578.4 559.6 569 568.9C559.6 578.2 544.4 578.3 535.1 568.9L401.1 435.1z'/></svg>") no-repeat center / contain;
+}
+
+/* "Popular:" label + chip links (one row, scrolls sideways) */
+.hero-search .hero-search-popular {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 0 0;
+}
+
+.hero-search .hero-search-popular-label {
+  display: none;
+  flex: 0 0 auto;
+  color: var(--text-color-strong);
+  font-weight: 700;
+}
+
+.hero-search .hero-search-chips {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 16px;
+  min-width: 0;
+  margin: 0 -15px;
+  padding: 15px;
+  list-style: none;
+  overflow-x: scroll;
+  scrollbar-width: none;
+}
+
+.hero-search .hero-search-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-search .hero-search-chips li {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.hero-search .hero-search-chips a:any-link {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #8d8d8d;
+  border-radius: 6px;
+  color: var(--text-color);
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.hero-search .hero-search-chips a:hover,
+.hero-search .hero-search-chips a:focus-visible {
+  border-color: var(--light-color);
+  background-color: var(--light-color);
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+/* scroll arrows (desktop only, as source) */
+.hero-search .hero-search-arrow {
+  display: none;
+  flex: 0 0 40px;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: #000;
+  cursor: pointer;
+}
+
+.hero-search .hero-search-arrow svg {
+  display: block;
+  width: 8px;
+  height: 12.8px;
+  fill: currentcolor;
+}
+
+.hero-search .hero-search-arrow:hover,
+.hero-search .hero-search-arrow:focus-visible {
+  background-color: var(--light-color);
+  box-shadow: 5px 5px 5px 0 rgb(204 204 204);
+}
+
+/* media column: hidden on phones and tablets (the JS only loads the video when shown) */
+.hero-search .hero-search-media {
+  display: none;
+  position: relative;
+  min-width: 0;
+}
+
+.hero-search .hero-search-media video,
+.hero-search .hero-search-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.hero-search .hero-search-media img {
+  object-fit: cover;
+}
+
+.hero-search .hero-search-video-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 60%);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.hero-search .hero-search-video-toggle:focus-visible,
+.hero-search .hero-search-video-toggle:not(.is-playing),
+.hero-search .hero-search-media:hover .hero-search-video-toggle {
+  opacity: 1;
+}
+
+/* play triangle when paused, pause bars when playing */
+.hero-search .hero-search-video-toggle::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background-color: currentcolor;
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+}
+
+.hero-search .hero-search-video-toggle.is-playing::before {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+@media (width >= 768px) {
+  .hero-search .hero-search-content h1 {
+    font-size: 44px;
+    line-height: 55px;
+    letter-spacing: var(--letter-spacing);
+  }
+}
+
+@media (width > 1024px) {
+  .hero-search .hero-search-popular-label {
+    display: block;
+  }
+
+  .hero-search .hero-search-chips {
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  .hero-search .hero-search-form input {
+    padding: 1px 2px;
+  }
+
+  .hero-search .hero-search-submit::before {
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path d='M464 272C464 166 378 80 272 80C166 80 80 166 80 272C80 378 166 464 272 464C378 464 464 378 464 272zM413.3 424.6C376.2 459 326.6 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272C480 326.6 459 376.2 424.6 413.3L573.6 562.3C576.7 565.4 576.7 570.5 573.6 573.6C570.5 576.7 565.4 576.7 562.3 573.6L413.3 424.6z'/></svg>");
+  }
+
+  .hero-search .hero-search-submit:hover::before,
+  .hero-search .hero-search-submit:focus-visible::before {
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path d='M432 272C432 183.6 360.4 112 272 112C183.6 112 112 183.6 112 272C112 360.4 183.6 432 272 432C360.4 432 432 360.4 432 272zM401.1 435.1C365.7 463.2 320.8 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272C480 320.8 463.2 365.7 435.1 401.1L569 535C578.4 544.4 578.4 559.6 569 568.9C559.6 578.2 544.4 578.3 535.1 568.9L401.1 435.1z'/></svg>");
+  }
+
+  .hero-search .hero-search-chips.fade-end {
+    mask-image: linear-gradient(to left, transparent, #000 25%);
+  }
+
+  .hero-search .hero-search-chips.fade-start {
+    mask-image: linear-gradient(to right, transparent, #000 25%);
+  }
+
+  .hero-search .hero-search-chips.fade-start.fade-end {
+    mask-image: linear-gradient(to right, transparent 0, #000 25%, #000 75%, transparent 100%);
+  }
+
+  .hero-search .hero-search-arrow:not([hidden]) {
+    display: block;
+  }
+}
+
+@media (width > 1200px) {
+  .hero-search .hero-search-content h1 {
+    font-size: 56px;
+    line-height: 70px;
+    text-align: left;
+  }
+
+  .hero-search .hero-search-media {
+    display: block;
+  }
+
+  .hero-search.hero-search-has-media {
+    grid-template-columns: 1fr 1fr;
+    padding: 61px 15px 0;
+  }
+}

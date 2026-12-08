@@ -1,0 +1,27 @@
+{
+  "variantName": "accordion-boxed",
+  "baseBlock": "accordion",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/health.html",
+  "visualCharacteristics": "No existing accordion variant. Each item is a separate 1px #bcbcbc bordered, 6px-radius box with a 21px Montserrat SemiBold question and a circled plus icon on the right. White. Centered h2 \"Frequently Asked Questions\"; 5 full-width accordion items, each a 1px #bcbcbc bordered box with 6px radius and 21px Montserrat SemiBold question text with a circled plus icon on the right, gaps between boxes; answers are left aligned. Then a centered h3 \"Have A Different Question?\" and a centered pill (50px radius) solid #004e9a \"Contact Us\" button.",
+  "contentPattern": [
+    [
+      "Accordion Boxed"
+    ],
+    [
+      "question (title)",
+      "answer paragraphs with inline links"
+    ]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for FAQ lists: one row per item (question | answer paragraphs), each rendered as a separate bordered box that expands in place.",
+  "reuseGuidance": "Reuse for any question/answer list. Answers may hold paragraphs, lists and links.",
+  "usageStats": {
+    "pagesUsing": [
+      "/health"
+    ],
+    "reuseCount": 0,
+    "lastUsed": "2026-12-08"
+  }
+}

@@ -17,6 +17,10 @@ const BLOCK_SCOPES = [
   '.cmp-embed',
 ].join(', ');
 
+// Iframe-less embeds that hold authored content (Health search hero: desktop + phone h1).
+// Only present on the Health page, so OKDHS/OHCA output is unchanged.
+const KEEP_EMBED_SCOPES = '#container-d8762f2899';
+
 function removeAll(root, selector) {
   let nodes = [];
   try {
@@ -69,8 +73,10 @@ export default function transform(hookName, element, payload) {
     removeAll(root, '.lastModifiedDate');
     removeAll(root, 'body > img[src^="data:image/svg+xml"]');
 
-    // Style-only embeds (no iframe); keep the YouTube embed for embed-video
+    // Style-only embeds (no iframe); keep the YouTube embed for embed-video.
+    // Embeds inside KEEP_EMBED_SCOPES carry authored content (Health hero h1s) and are kept.
     [...root.querySelectorAll('.embed')].forEach((embed) => {
+      if (embed.closest(KEEP_EMBED_SCOPES)) return;
       if (!embed.querySelector('iframe')) embed.remove();
     });
 

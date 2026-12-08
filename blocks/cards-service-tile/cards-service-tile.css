@@ -273,3 +273,212 @@ main .cards-service-tile.audience .cards-service-tile-card-cta a:any-link::befor
     margin-top: -95px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Option: pill (https://oklahoma.gov/health.html "Popular Services" div.image-card)
+   Photo cards: the authored image cell fills the card (background-size: cover),
+   40px rounded corners, the title link sits in a translucent white pill
+   (height 3em, 50px radius, 5px backdrop blur) at the bottom and the whole card
+   is clickable (the link's ::after is stretched over the card).
+   Desktop (from 1025px): three 352x288 cards spread across the row.
+   Up to 1024px: the row bleeds to the viewport edges and scrolls sideways
+   (hidden scrollbar) with 240x224 cards, the first one inset 15px.
+   Hover/focus: grey drop shadow, pill turns blue with white text.
+   All rules are scoped to .cards-service-tile.pill; rules above are unchanged.
+   --------------------------------------------------------------------------- */
+
+/* pill and audience never combine, so their selectors are not compared */
+/* stylelint-disable no-descending-specificity */
+.cards-service-tile.pill {
+  margin-top: 0;
+}
+
+/* source row: flex, 1em gap, 1em 0.2em padding (room for the hover shadow);
+   below 1025px the first card is inset another 15px (padding-left 3.2px + 15px).
+   The -16px top margin keeps the cards as close to the heading as on the source */
+.cards-service-tile.pill ul {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 240px;
+  gap: 16px;
+  margin: -16px -24px 0;
+  padding: 16px 3.2px 16px 18.2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cards-service-tile.pill ul::-webkit-scrollbar {
+  display: none;
+}
+
+.cards-service-tile.pill .cards-service-tile-card {
+  overflow: hidden;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+  height: 224px;
+  min-height: 0;
+  padding: 24px;
+  border-radius: 40px;
+  background-color: transparent;
+  color: #000;
+  letter-spacing: normal;
+  transition: 0.2s ease-in-out;
+}
+
+/* the image cell becomes the card background */
+.cards-service-tile.pill .cards-service-tile-card-image {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.cards-service-tile.pill .cards-service-tile-card-image p {
+  margin: 0;
+}
+
+.cards-service-tile.pill .cards-service-tile-card-image picture,
+.cards-service-tile.pill .cards-service-tile-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards-service-tile.pill .cards-service-tile-card-image img {
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* the text cell is the white pill (source font: 1.125rem / 1 below 1025px) */
+.cards-service-tile.pill .cards-service-tile-card-body {
+  flex: 1 1 auto;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  height: 3em;
+  padding: 0.25em 1.5em;
+  border-radius: 50px;
+  background-color: rgb(255 255 255 / 78%);
+  backdrop-filter: blur(5px);
+  color: #000;
+  font-family: var(--heading-font-family);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: normal;
+  text-align: center;
+  transition: 0.2s ease-in-out;
+}
+
+.cards-service-tile.pill .cards-service-tile-card h2,
+.cards-service-tile.pill .cards-service-tile-card h3,
+.cards-service-tile.pill .cards-service-tile-card p,
+.cards-service-tile.pill .cards-service-tile-card .cards-service-tile-card-cta {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+/* plain title link; same specificity as the base hover rule, declared later, so it also wins on hover */
+main .cards-service-tile.pill .cards-service-tile-card .cards-service-tile-card-body a:any-link {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+}
+
+/* stretch the title link over the whole card (replaces the base chevron).
+   backdrop-filter makes the pill the containing block, so the overlay is
+   oversized and the card's overflow: hidden clips it (and its hit area) to the card */
+main .cards-service-tile.pill .cards-service-tile-card .cards-service-tile-card-body a:any-link::after {
+  content: "";
+  position: absolute;
+  inset: -400px;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+  mask: none;
+}
+
+main .cards-service-tile.pill .cards-service-tile-card .cards-service-tile-card-body a:any-link::before {
+  content: none;
+}
+
+/* hover / keyboard focus: grey drop shadow, pill turns blue with white text */
+.cards-service-tile.pill .cards-service-tile-card:hover,
+.cards-service-tile.pill .cards-service-tile-card:focus-within {
+  background-color: transparent;
+  box-shadow: rgb(204 204 204) 5px 5px 5px;
+}
+
+.cards-service-tile.pill .cards-service-tile-card:hover .cards-service-tile-card-body,
+.cards-service-tile.pill .cards-service-tile-card:focus-within .cards-service-tile-card-body {
+  background-color: #0066a6;
+  color: var(--inverse-text-color);
+}
+
+main .cards-service-tile.pill .cards-service-tile-card:hover .cards-service-tile-card-body a:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cards-service-tile.pill .cards-service-tile-card:focus-within {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
+@media (width >= 768px) {
+  .cards-service-tile.pill ul {
+    grid-template-columns: none;
+    gap: 16px;
+  }
+
+  .cards-service-tile.pill .cards-service-tile-card {
+    letter-spacing: normal;
+  }
+}
+
+/* the section content has 32px side padding from 900px */
+@media (width >= 900px) {
+  .cards-service-tile.pill ul {
+    margin: -16px -32px 0;
+  }
+}
+
+/* desktop: 352x288 cards (22em x 18em) spread across the 1176px container,
+   15px in from each side; font 1.3125rem / 1.2 */
+@media (width >= 1025px) {
+  .cards-service-tile.pill {
+    margin-top: 0;
+  }
+
+  .cards-service-tile.pill ul {
+    grid-auto-columns: minmax(0, 352px);
+    justify-content: space-between;
+    margin: -16px 15px 0;
+    padding: 16px 3.2px;
+    overflow: visible;
+  }
+
+  .cards-service-tile.pill .cards-service-tile-card {
+    height: 288px;
+  }
+
+  .cards-service-tile.pill .cards-service-tile-card-body {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+}
+
+/* stylelint-enable no-descending-specificity */

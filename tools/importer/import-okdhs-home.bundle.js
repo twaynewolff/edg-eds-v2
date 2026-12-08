@@ -131,8 +131,176 @@ var CustomImportScript = (() => {
     }
     return cell;
   }
+  function audienceCard(el) {
+    if (!el || el.nodeType !== 1 || !el.classList) return null;
+    return el.classList.contains("cmp-card") ? el : el.querySelector(".cmp-card");
+  }
+  function backgroundImageUrl(el) {
+    const style = el && el.getAttribute && el.getAttribute("style") || "";
+    const m = style.match(/background-image\s*:\s*url\(\s*(['"]?)([^'")]+)\1\s*\)/i);
+    return m ? m[2].trim() : "";
+  }
+  function isAudienceTile(el) {
+    const card = audienceCard(el);
+    return !!(card && (card.querySelector("img") || backgroundImageUrl(card)));
+  }
+  function buildAudienceRow(tile, document) {
+    const card = audienceCard(tile) || tile;
+    const heading = card.querySelector(".cmp-card__heading h2") || card.querySelector(".cmp-card__heading h1, .cmp-card__heading h3, .cmp-card__heading h4, h2, h3");
+    const title = heading ? heading.textContent.replace(/\s+/g, " ").trim() : "";
+    let imageCell = "";
+    const img = card.querySelector("img");
+    const src = img && img.getAttribute("src") || backgroundImageUrl(card);
+    if (src) {
+      const image = document.createElement("img");
+      image.src = src;
+      const alt = (img && img.getAttribute("alt") || "").trim();
+      if (alt) image.alt = alt;
+      imageCell = image;
+    }
+    const text = [];
+    if (title) {
+      const h2 = document.createElement("h2");
+      h2.textContent = title;
+      text.push(h2);
+    }
+    const link = card.querySelector(".button a.cmp-button[href]") || card.querySelector(".button a[href]") || card.querySelector("a[href]");
+    if (link) {
+      const label = link.querySelector(".cmp-button__text");
+      const linkText = ((label || link).textContent || "").replace(/\s+/g, " ").trim() || title || link.getAttribute("href");
+      const a = document.createElement("a");
+      a.href = link.getAttribute("href");
+      a.textContent = linkText;
+      const p = document.createElement("p");
+      p.append(a);
+      text.push(p);
+    }
+    if (!imageCell && !text.length) return null;
+    return [imageCell, text];
+  }
+  function parseAudience(element, document) {
+    let start = element;
+    if (start.classList.contains("cmp-card") && start.parentElement && start.parentElement.classList.contains("card")) start = start.parentElement;
+    let first = start;
+    while (isAudienceTile(first.previousElementSibling)) first = first.previousElementSibling;
+    const tiles = [];
+    for (let el = first; isAudienceTile(el); el = el.nextElementSibling) tiles.push(el);
+    if (!tiles.length) tiles.push(start);
+    const cells = [];
+    tiles.forEach((tile) => {
+      const row = buildAudienceRow(tile, document);
+      if (row) cells.push(row);
+    });
+    if (!cells.length) return;
+    const block = WebImporter.Blocks.createBlock(document, { name: "Cards Service Tile (audience)", cells });
+    first.replaceWith(block);
+    tiles.slice(1).forEach((tile) => tile.remove());
+  }
+  var PILL_CARD = "a.sok-image-card";
+  var PILL_IMAGES = {
+    immunizations: "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/redesign/personas/72ppi/healthcare-provider/Provider%20-%20Immunizations.png",
+    "viral view": "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/redesign/popular/150ppi/Popular%20-%20Viral%20View%20-%20Desktop.png",
+    "birth & death certificates": "https://oklahoma.gov/content/dam/ok/en/health/health2/aem-documents/images/homepage-images/AdobeStock_441151021.jpeg"
+  };
+  var PILL_IMAGE_LIST = Object.values(PILL_IMAGES);
+  function isPillContainer(el) {
+    if (!el || el.nodeType !== 1 || !el.classList) return false;
+    if (el.classList.contains("image-card")) return true;
+    return !!el.querySelector(PILL_CARD);
+  }
+  function cleanText(el) {
+    return (el && el.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function publicHref(href) {
+    if (!href) return href;
+    const m = href.match(/^(?:https?:\/\/[^/]+)?\/content\/sok-wcm\/en(\/[^?#]*)?([?#].*)?$/i);
+    if (!m) return href;
+    let p = (m[1] || "/").replace(/\/+$/, "") || "/";
+    if (p !== "/" && !/\.[a-z0-9]+$/i.test(p.split("/").pop())) p += ".html";
+    return p + (m[2] || "");
+  }
+  function styleBackgroundUrl(el) {
+    if (!el || el.nodeType !== 1) return "";
+    let url = backgroundImageUrl(el);
+    if (!url) {
+      try {
+        const view = el.ownerDocument && el.ownerDocument.defaultView;
+        const bg = view && view.getComputedStyle ? view.getComputedStyle(el).backgroundImage : "";
+        const m = (bg || "").match(/url\(\s*(['"]?)([^'")]+)\1\s*\)/i);
+        if (m) url = m[2].trim();
+      } catch (e) {
+      }
+    }
+    if (!url) {
+      url = el.getAttribute("data-background-image") || el.getAttribute("data-bg") || el.getAttribute("data-src") || "";
+    }
+    return url;
+  }
+  function pillImageUrl(card, title, index) {
+    const img = card.querySelector("img");
+    if (img && img.getAttribute("src") && !/^data:/i.test(img.getAttribute("src"))) return img.getAttribute("src");
+    const nodes = [card, ...card.querySelectorAll("*")];
+    for (let i = 0; i < nodes.length; i += 1) {
+      const url = styleBackgroundUrl(nodes[i]);
+      if (url && !/^data:/i.test(url)) return url;
+    }
+    return PILL_IMAGES[title.toLowerCase()] || PILL_IMAGE_LIST[index] || "";
+  }
+  function absoluteAsset(url) {
+    if (/^\/content\/dam\//i.test(url)) return `https://oklahoma.gov${url}`;
+    return url;
+  }
+  function parsePill(element, document) {
+    const container = element.classList.contains("image-card") ? element : element.closest && element.closest(".image-card") || element;
+    const cards = [...container.querySelectorAll(PILL_CARD)];
+    const cells = [];
+    cards.forEach((card, index) => {
+      const titleEl = card.querySelector(".sok-image-card__button");
+      const title = cleanText(titleEl) || cleanText(card);
+      const href = publicHref(card.getAttribute("href") || "");
+      const src = absoluteAsset(pillImageUrl(card, title, index));
+      let imageCell = "";
+      if (src) {
+        const image = document.createElement("img");
+        image.src = src;
+        if (title) image.alt = title;
+        imageCell = image;
+      }
+      let textCell = "";
+      if (title || href) {
+        const p = document.createElement("p");
+        if (href) {
+          const a = document.createElement("a");
+          a.href = href;
+          a.textContent = title || href;
+          p.append(a);
+        } else {
+          p.textContent = title;
+        }
+        textCell = p;
+      }
+      if (imageCell || textCell) cells.push([imageCell, textCell]);
+    });
+    if (!cells.length) return;
+    const block = WebImporter.Blocks.createBlock(document, { name: "Cards Service Tile (pill)", cells });
+    container.replaceWith(block);
+  }
   function parse2(element, { document }) {
     if (!element || !element.parentElement || !element.isConnected) return;
+    if (!isTile(element) && isPillContainer(element)) {
+      try {
+        parsePill(element, document);
+      } catch (e) {
+      }
+      return;
+    }
+    if (!isTile(element) && isAudienceTile(element)) {
+      try {
+        parseAudience(element, document);
+      } catch (e) {
+      }
+      return;
+    }
     let first = element;
     while (isTile(first.previousElementSibling)) first = first.previousElementSibling;
     const tiles = [];
@@ -282,6 +450,7 @@ var CustomImportScript = (() => {
     ".cmp-carousel",
     ".cmp-embed"
   ].join(", ");
+  var KEEP_EMBED_SCOPES = "#container-d8762f2899";
   function removeAll(root, selector) {
     let nodes = [];
     try {
@@ -323,6 +492,7 @@ var CustomImportScript = (() => {
       removeAll(root, ".lastModifiedDate");
       removeAll(root, 'body > img[src^="data:image/svg+xml"]');
       [...root.querySelectorAll(".embed")].forEach((embed) => {
+        if (embed.closest(KEEP_EMBED_SCOPES)) return;
         if (!embed.querySelector("iframe")) embed.remove();
       });
       const dupTitle = root.querySelector("#title-f265b4cd9d");

@@ -1,0 +1,104 @@
+/* Accordion (boxed): source oklahoma.gov/health .cmp-accordion (health variation) */
+.accordion-boxed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 30px;
+  color: var(--text-color);
+  text-align: left;
+}
+
+.accordion-boxed .accordion-boxed-item {
+  border: 1px solid #bcbcbc;
+  border-radius: 6px;
+}
+
+.accordion-boxed .accordion-boxed-item[open] {
+  box-shadow: 5px 5px 5px 0 #ccc;
+}
+
+/* question row: title, then the round icon pushed to the end */
+.accordion-boxed .accordion-boxed-item-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  font-family: var(--heading-font-family);
+  font-size: 18px;
+  font-weight: var(--heading-font-weight);
+  line-height: 30px;
+  color: var(--text-color);
+  cursor: pointer;
+  list-style: none;
+}
+
+.accordion-boxed .accordion-boxed-item-label::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-boxed .accordion-boxed-item-title {
+  max-width: 90%;
+  padding-right: 40px;
+}
+
+.accordion-boxed .accordion-boxed-item-title a:any-link {
+  color: inherit;
+}
+
+/* plus in a light-grey circle; a minus when open */
+.accordion-boxed .accordion-boxed-item-label::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50px;
+  background: #efefef url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='%23464646' d='M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z'/></svg>") no-repeat center / 35px 35px;
+}
+
+.accordion-boxed .accordion-boxed-item[open] > .accordion-boxed-item-label::after {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='%23464646' d='M96 320C96 302.3 110.3 288 128 288L512 288C529.7 288 544 302.3 544 320C544 337.7 529.7 352 512 352L128 352C110.3 352 96 337.7 96 320z'/></svg>");
+}
+
+.accordion-boxed .accordion-boxed-item-label:focus-visible {
+  outline: 3px solid #3b9cd5;
+}
+
+/* answer */
+.accordion-boxed .accordion-boxed-item-body {
+  padding: 10px 15px 0;
+  font-family: var(--body-font-family);
+  font-size: 18px;
+  line-height: 27px;
+  letter-spacing: var(--letter-spacing);
+  color: var(--text-color);
+}
+
+/* each paragraph is followed by 30px, which also closes the panel */
+.accordion-boxed .accordion-boxed-item-body p {
+  max-width: 850px;
+  margin: 0;
+  padding-bottom: 30px;
+}
+
+.accordion-boxed .accordion-boxed-item-body a:any-link {
+  color: var(--link-color);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (width >= 900px) {
+  .accordion-boxed .accordion-boxed-item-label {
+    padding: 21px;
+    font-size: 21px;
+    line-height: 27.3px;
+  }
+
+  .accordion-boxed .accordion-boxed-item-title {
+    max-width: none;
+  }
+
+  .accordion-boxed .accordion-boxed-item-label::after {
+    width: 45.5px;
+    height: 45.5px;
+  }
+}
