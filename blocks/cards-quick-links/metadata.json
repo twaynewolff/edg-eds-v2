@@ -1,0 +1,20 @@
+{
+  "variantName": "cards-quick-links",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/ohca.html",
+  "visualCharacteristics": "4-up tall outlined (1px #187bc0) centered cards: icon on top, h2, a stacked list of text links, solid dark-blue button (optionally with a leading icon) at the bottom. Cards stack on mobile.",
+  "contentPattern": [
+    [
+      "Cards Quick Links"
+    ],
+    [
+      "icon (icon token such as :user:, or an image)",
+      "card text: h2 title, link paragraphs, CTA button link (bold)"
+    ]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a row of audience link hubs: each card has an icon, a heading, a stacked list of links and one primary button at the bottom.",
+  "reuseGuidance": "Reuse for grouped link lists with a header icon. Use cards-service-tile for single-CTA entry tiles, and the base cards block for image-led teasers."
+}

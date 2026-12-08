@@ -316,6 +316,104 @@ main .section.pale-blue {
   background-color: var(--pale-blue-color);
 }
 
+/* light-blue: tinted intro band (OHCA); the next section's tiles overlap its bottom edge */
+main .section.light-blue {
+  margin: 0;
+  padding: 45px 0 125px;
+  background-color: var(--light-blue-color);
+}
+
+main .section.light-blue h1 {
+  margin: 0 0 30px;
+  font-size: var(--heading-font-size-xxl);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* short brand rule under the intro heading (a decorative separator on the source) */
+main .section.light-blue h1::after {
+  content: "";
+  display: block;
+  width: 161px;
+  height: 5px;
+  margin-top: 15px;
+  background-color: var(--brand-color);
+}
+
+main .section.light-blue h2 {
+  margin: 0;
+}
+
+@media (width >= 900px) {
+  main .section.light-blue .default-content-wrapper {
+    padding-left: 30px;
+  }
+
+  main .section.light-blue h1 {
+    font-size: 44px;
+  }
+}
+
+/* soft-grey: plain grey band without the dark dividers (OHCA) */
+main .section.soft-grey {
+  margin: 0;
+  padding: var(--section-padding) 0;
+  background-color: var(--soft-grey-color);
+}
+
+/* list-columns: heading, one link list in two columns, a trailing "see more" link */
+main .section.list-columns h2 {
+  font-size: 18px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+main .section.list-columns ul {
+  margin: 30px 0;
+  padding-left: 40px;
+  color: var(--text-color);
+}
+
+main .section.list-columns li a:any-link {
+  font-weight: 600;
+}
+
+@media (width >= 900px) {
+  main .section.list-columns ul {
+    columns: 2;
+    column-gap: 61px;
+    max-width: 919px;
+    margin-left: 98px;
+  }
+}
+
+/* logos: a row of partner logos under a 5px brand rule */
+main .section.logos > .default-content-wrapper {
+  border-top: 5px solid var(--brand-accent-color);
+  padding-top: 30px;
+}
+
+main .section.logos p:has(img) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 30px;
+}
+
+main .section.logos p:has(img) img {
+  display: block;
+  width: auto;
+  max-width: 166px;
+  height: auto;
+  max-height: 86px;
+}
+
+@media (width >= 900px) {
+  main .section.logos p:has(img) {
+    padding-left: 98px;
+  }
+}
+
 /* blue band (white text) */
 main .section.blue {
   padding: 30px 0;
@@ -392,7 +490,8 @@ main .section.blue .default-content-wrapper:has(.button-wrapper) {
   column-gap: 60px;
 }
 
-main .section.blue .default-content-wrapper:has(.button-wrapper) > p:not(.button-wrapper),
+/* the prompt takes a full row: the non-button child (published) or its editor wrapper box */
+main .section.blue .default-content-wrapper:has(.button-wrapper) > :not(.button-wrapper, .prosemirror-editor),
 main .section.blue .default-content-wrapper:has(.button-wrapper) > .prosemirror-editor:not(:has(.button-wrapper)) {
   flex-basis: 100%;
 }
@@ -454,3 +553,36 @@ main .section.split + .section.pale-blue > div {
     max-width: 70%;
   }
 }
+
+/* "see more" style links that close a section (OHCA soft-grey and list-columns bands).
+   They never match the same elements as the blue-band rules above, so the
+   specificity-order check does not apply. */
+/* stylelint-disable no-descending-specificity */
+main .section.soft-grey .default-content-wrapper p:has(> a:only-child),
+main .section.list-columns .default-content-wrapper p:has(> a:only-child) {
+  text-align: right;
+}
+
+main .section.soft-grey .default-content-wrapper p > a:only-child,
+main .section.list-columns .default-content-wrapper p > a:only-child {
+  font-family: var(--heading-font-family);
+  font-size: 18px;
+  font-weight: var(--heading-font-weight);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+main .section.soft-grey .default-content-wrapper p > a:only-child::after,
+main .section.list-columns .default-content-wrapper p > a:only-child::after {
+  content: "\203A";
+  margin-left: 10px;
+}
+
+@media (width >= 900px) {
+  main .section.soft-grey .default-content-wrapper p:has(> a:only-child),
+  main .section.list-columns .default-content-wrapper p:has(> a:only-child) {
+    padding-right: 23px;
+  }
+}
+
+/* stylelint-enable no-descending-specificity */

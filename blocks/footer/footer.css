@@ -51,8 +51,8 @@ footer .agency-footer-brand a:hover {
 
 footer .agency-footer-brand img {
   display: block;
-  width: auto;
-  height: 32px;
+  width: 154px;
+  height: auto;
 }
 
 footer .footer a.agency-footer-back-to-top:any-link {
@@ -82,6 +82,10 @@ footer .agency-footer-contact {
   padding-bottom: 48px;
   font-size: 16px;
   line-height: 24px;
+}
+
+footer .agency-footer-contact p:has(> a:only-child) {
+  margin-top: 24px;
 }
 
 footer .agency-footer-links-column {
@@ -142,6 +146,13 @@ footer .agency-footer-social img {
   height: 35px;
 }
 
+/* fine print under the columns (e.g. OHCA privacy statement) */
+footer .agency-footer-caption {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 14px;
+}
+
 /* ---- shared bottom bar (/footer) ---- */
 footer .global-footer {
   border-top: 1px solid #bcbcbc;
@@ -193,13 +204,18 @@ footer .global-footer-copyright {
   letter-spacing: 0.29px;
 }
 
+/* OHCA underlines its footer links at rest */
+footer .footer .agency-footer[data-agency="ohca"] .agency-footer-links a:any-link {
+  text-decoration: underline;
+}
+
 @media (width >= 900px) {
   footer {
     margin-top: 60px;
   }
 
   footer .agency-footer-brand img {
-    height: 42px;
+    width: 205px;
   }
 
   footer .footer a.agency-footer-back-to-top:any-link {

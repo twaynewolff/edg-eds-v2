@@ -1,0 +1,179 @@
+/* cards-quick-links: outlined quick-link cards from https://oklahoma.gov/ohca.html
+   (source .card.card--plain). Values from source computed styles. */
+
+/* mobile: one card per row, 30px apart (source card margin-bottom) */
+.cards-quick-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.cards-quick-links .cards-quick-links-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 30px 15px;
+  border: 1px solid var(--brand-accent-color);
+  border-radius: 4px;
+  color: var(--text-color);
+  text-align: center;
+}
+
+/* top icon: 49px glyph on mobile, 46px from 768px */
+.cards-quick-links .cards-quick-links-card-icon {
+  height: 50px;
+  margin: 0 0 30px;
+  line-height: 0;
+}
+
+.cards-quick-links .cards-quick-links-card-icon p {
+  margin: 0;
+  line-height: 0;
+}
+
+.cards-quick-links .cards-quick-links-card-icon .icon {
+  width: auto;
+  height: 49px;
+}
+
+.cards-quick-links .cards-quick-links-card-icon img {
+  width: auto;
+  height: 100%;
+}
+
+.cards-quick-links .cards-quick-links-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.cards-quick-links .cards-quick-links-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  padding: 0 0 15px;
+  font-size: 21px;
+  line-height: 27.3px;
+  letter-spacing: 0.43px;
+  color: var(--text-color);
+  overflow-wrap: break-word;
+}
+
+/* stacked links */
+.cards-quick-links .cards-quick-links-card-body p.cards-quick-links-card-link {
+  margin: 0;
+  padding: 0 0 30px;
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.cards-quick-links .cards-quick-links-card-body :is(ul, ol).cards-quick-links-card-link {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cards-quick-links .cards-quick-links-card-body :is(ul, ol).cards-quick-links-card-link li {
+  padding: 0 0 30px;
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.cards-quick-links .cards-quick-links-card-link a:any-link {
+  color: var(--link-color);
+  text-decoration: none;
+}
+
+.cards-quick-links .cards-quick-links-card-link a:hover {
+  color: var(--link-hover-color);
+  text-decoration: underline;
+}
+
+/* CTA: solid blue button with a white leading icon */
+.cards-quick-links .cards-quick-links-card-cta {
+  margin: 0;
+
+  /* source button wrapper is 7px taller than the button (inline-block line box) */
+  padding: 0 0 7px;
+  font-size: 18px;
+  line-height: 27px;
+}
+
+main .cards-quick-links .cards-quick-links-card-cta a:any-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  padding: 14px 15px;
+  background-color: var(--brand-color);
+  color: var(--inverse-text-color);
+  font-family: var(--body-font-family);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27px;
+  letter-spacing: 0.43px;
+  text-decoration: none;
+  vertical-align: baseline;
+  transition: background-color 0.2s ease;
+}
+
+main .cards-quick-links .cards-quick-links-card-cta a:hover,
+main .cards-quick-links .cards-quick-links-card-cta a:focus-visible {
+  background-color: var(--brand-accent-color);
+  color: var(--inverse-text-color);
+  text-decoration: none;
+}
+
+main .cards-quick-links .cards-quick-links-card-cta a .icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+main .cards-quick-links .cards-quick-links-card-cta a .icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  /* the shared icon SVGs are filled #004e9a; render them white on the button */
+  filter: brightness(0) invert(1);
+}
+
+/* source grid switches to four columns at 768px */
+@media (width >= 768px) {
+  .cards-quick-links ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cards-quick-links .cards-quick-links-card-icon {
+    height: 47px;
+  }
+
+  .cards-quick-links .cards-quick-links-card-icon .icon {
+    height: 46px;
+  }
+
+  .cards-quick-links .cards-quick-links-card-body :is(h1, h2, h3, h4, h5, h6) {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+
+  main .cards-quick-links .cards-quick-links-card-cta a:any-link {
+    padding: 13.8px 15px;
+  }
+}
+
+/* once the section reaches its 1176px max width, inset the cards by the
+   source's 15px column gutter */
+@media (width >= 1240px) {
+  .cards-quick-links ul {
+    padding: 0 15px;
+  }
+}

@@ -3,13 +3,43 @@
   "baseBlock": "cards",
   "canonicalModel": "standalone",
   "sourceUrl": "https://oklahoma.gov/okdhs.html",
-  "visualCharacteristics": "Text-only service tiles (title, blurb, chevron link) in a 4-up row that overlaps the hero banner above; tiles are equal height with the link aligned at the bottom, and the tile changes color on hover.",
+  "visualCharacteristics": "Text-only service tiles (title, blurb, chevron link) in a 4-up row that overlaps the hero banner above; tiles are equal height with the link aligned at the bottom, and the tile changes color on hover. Option 'audience': tinted photo-background tiles (image cell), centered uppercase white title, white button with chevron, no description, no hover color change.",
   "contentPattern": [
-    ["Cards Service Tile"],
-    ["card text: h2 title, paragraph, link"]
+    [
+      "Cards Service Tile"
+    ],
+    [
+      "tile image (optional; required for the audience option)",
+      "card text: h2 title, paragraph (default only), link"
+    ]
   ],
-  "options": [],
+  "options": [
+    {
+      "class": "audience",
+      "label": "Audience"
+    }
+  ],
+  "variants": {
+    "default": {
+      "authoredAs": "Cards Service Tile",
+      "sourceUrl": "https://oklahoma.gov/okdhs.html",
+      "visualCharacteristics": "Flat light-grey tiles, left-aligned dark-blue 21-24px title, description paragraph, chevron text link at the bottom; 275px+ tall; tile turns brand blue with white text on hover; overlaps the hero above on desktop."
+    },
+    "audience": {
+      "authoredAs": "Cards Service Tile (audience)",
+      "sourceUrl": "https://oklahoma.gov/ohca.html",
+      "visualCharacteristics": "Tinted photo-background tiles (image cell), centered uppercase white 24px title, white button with dark grey text and chevron, no description, no hover color change; 229px tall; overlaps the light-blue band above."
+    }
+  },
   "memberVariantIds": [],
-  "usage": "Use for a short row (typically four) of primary service entry points, each with a heading, a one-line description and a single link.",
-  "reuseGuidance": "Reuse for text-only task tiles. Use the base cards block when each card leads with an image."
+  "usage": "Use for a short row (typically four) of primary service entry points, each with a heading, a one-line description and a single link. With the 'audience' option, use for a row of audience entry points (photo tile, title and one button, no description).",
+  "reuseGuidance": "Reuse for text-only task tiles. Use the base cards block when each card leads with an image. Use the 'audience' option, not a new block, for photo-background entry tiles that share the 4-up overlapping layout.",
+  "usageStats": {
+    "pagesUsing": [
+      "/okdhs",
+      "/ohca"
+    ],
+    "reuseCount": 1,
+    "lastUsed": "2026-12-08"
+  }
 }

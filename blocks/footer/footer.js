@@ -46,6 +46,9 @@ async function loadSharedFooter() {
 }
 
 /** @returns {string|null} agency footer path, e.g. "/okdhs/footer" */
+/** @returns {string|null} agency name from an agency footer path */
+const agencyFromPath = (path) => (path ? path.split('/').filter(Boolean).find((s) => AGENCIES.includes(s)) || null : null);
+
 function getAgencyFooterPath() {
   const meta = getMetadata('agency-footer');
   if (meta) {
@@ -125,7 +128,13 @@ function buildAgencyFooter(sections) {
   if (contactSection) contact.append(...contactSection.childNodes);
 
   const links = el('div', 'agency-footer-links-column');
+  const captions = [];
   linkSections.forEach((section) => {
+    // a section without lists is fine print shown under the columns
+    if (!section.querySelector(':scope > ul')) {
+      if (section.textContent.trim()) captions.push(el('div', 'agency-footer-caption', [...section.childNodes]));
+      return;
+    }
     section.querySelectorAll(':scope > ul').forEach((ul) => {
       const anchors = [...ul.querySelectorAll('a')];
       const iconList = anchors.length && anchors.every(isImageLink);
@@ -143,7 +152,7 @@ function buildAgencyFooter(sections) {
   });
 
   const middle = el('div', 'agency-footer-middle', [contact, links]);
-  return el('div', 'agency-footer', [el('div', 'agency-footer-inner', [top, middle])]);
+  return el('div', 'agency-footer', [el('div', 'agency-footer-inner', [top, middle, ...captions])]);
 }
 
 /**
@@ -170,14 +179,20 @@ function buildGlobalFooter(sections) {
  * @param {Element} block The footer block element
  */
 export default async function decorate(block) {
+  const agencyPath = getAgencyFooterPath();
   const [agency, shared] = await Promise.all([
-    loadAgencyFooter(getAgencyFooterPath()),
+    loadAgencyFooter(agencyPath),
     loadSharedFooter(),
   ]);
 
   block.textContent = '';
   const wrapper = el('div', 'footer-wrapper');
-  if (agency.length) wrapper.append(buildAgencyFooter(agency));
+  if (agency.length) {
+    const band = buildAgencyFooter(agency);
+    const name = agencyFromPath(agencyPath);
+    if (name) band.dataset.agency = name;
+    wrapper.append(band);
+  }
   if (shared.length) wrapper.append(buildGlobalFooter(shared));
   block.append(wrapper);
 }

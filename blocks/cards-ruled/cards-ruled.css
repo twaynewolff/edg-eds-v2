@@ -1,0 +1,74 @@
+/* cards-ruled: text columns (https://oklahoma.gov/ohca.html FAQ teasers).
+   Each card: centered uppercase heading, 1px brand rule, left-aligned copy.
+   Source columns sit 30px inside the 1176px grid (15px grid + 15px column padding). */
+.cards-ruled {
+  max-width: 1116px;
+  margin: 0 auto;
+}
+
+.cards-ruled ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 30px;
+}
+
+.cards-ruled .cards-ruled-card {
+  padding-bottom: 30px;
+}
+
+.cards-ruled .cards-ruled-card-body {
+  color: var(--text-color);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-m);
+  line-height: 27px;
+  letter-spacing: 0.38px;
+  text-align: left;
+}
+
+.cards-ruled .cards-ruled-card-title {
+  margin: 0 0 30px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--brand-accent-color);
+  color: var(--text-color);
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  font-weight: var(--heading-font-weight);
+  line-height: 25px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cards-ruled .cards-ruled-card-body p {
+  margin: 0;
+  font-size: var(--body-font-size-m);
+  line-height: 27px;
+}
+
+.cards-ruled .cards-ruled-card-body a:any-link {
+  color: var(--link-color);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.cards-ruled .cards-ruled-card-body a:hover {
+  color: var(--link-hover-color);
+}
+
+@media (width >= 768px) {
+  .cards-ruled ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cards-ruled .cards-ruled-card-body {
+    letter-spacing: var(--letter-spacing);
+  }
+
+  .cards-ruled .cards-ruled-card-title {
+    font-size: 18px;
+    line-height: 30px;
+  }
+}

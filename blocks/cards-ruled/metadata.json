@@ -1,0 +1,19 @@
+{
+  "variantName": "cards-ruled",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "sourceUrl": "https://oklahoma.gov/ohca.html",
+  "visualCharacteristics": "3-up plain text items: centered uppercase letter-spaced heading with a thin blue rule under it, left-aligned paragraph, no fill or border. Items stack on mobile.",
+  "contentPattern": [
+    [
+      "Cards Ruled"
+    ],
+    [
+      "card text: h3 heading, paragraph (inline link optional)"
+    ]
+  ],
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Use for a short row (typically three) of text-only teasers such as FAQ questions, each with a heading and a paragraph.",
+  "reuseGuidance": "Reuse for text-only columns with a ruled heading. Use columns for free-form layouts and the base cards block when items have images."
+}

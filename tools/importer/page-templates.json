@@ -150,6 +150,134 @@
           ]
         }
       ]
+    },
+    {
+      "name": "ohca-home",
+      "urls": [
+        "https://oklahoma.gov/ohca.html"
+      ],
+      "representativeUrl": "https://oklahoma.gov/ohca.html",
+      "description": "OHCA audience-selector home page (own layout; separate from okdhs-home)",
+      "urlPattern": "/ohca*",
+      "blocks": [
+        {
+          "name": "cards-service-tile",
+          "instances": [
+            "#container-65def6b655 .card"
+          ]
+        },
+        {
+          "name": "cards-quick-links",
+          "instances": [
+            ".card.card--plain"
+          ]
+        },
+        {
+          "name": "cards-ruled",
+          "instances": [
+            "#container-555f833eb7 > .aem-Grid > .responsivegrid"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Intro band",
+          "selector": [
+            "#container-a9cb673ad3"
+          ],
+          "style": "light-blue",
+          "blocks": [],
+          "defaultContent": [
+            "#container-a9cb673ad3 .title"
+          ]
+        },
+        {
+          "id": "s2",
+          "name": "Audience selector tiles",
+          "selector": [
+            "#container-65def6b655"
+          ],
+          "style": "centered",
+          "blocks": [
+            "cards-service-tile"
+          ],
+          "defaultContent": [
+            "#text-4aff47a09a"
+          ]
+        },
+        {
+          "id": "s3",
+          "name": "Promo banners",
+          "selector": [
+            "#image-bf3d051a88"
+          ],
+          "style": null,
+          "blocks": [],
+          "defaultContent": [
+            "#image-bf3d051a88",
+            "#image-234c14c4fe"
+          ]
+        },
+        {
+          "id": "s4",
+          "name": "Quick links by audience",
+          "selector": [
+            "#main > div.sok-container > div.aem-Grid > div.responsivegrid:has(.card--plain)"
+          ],
+          "style": null,
+          "blocks": [
+            "cards-quick-links"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "s5",
+          "name": "Medicaid FAQ band",
+          "selector": [
+            "#container-555f833eb7"
+          ],
+          "style": "soft-grey",
+          "blocks": [
+            "cards-ruled"
+          ],
+          "defaultContent": [
+            "#button-629beb519a"
+          ]
+        },
+        {
+          "id": "s6",
+          "name": "Things to know",
+          "selector": [
+            "#text-1c9c3256db"
+          ],
+          "style": "list-columns",
+          "blocks": [],
+          "defaultContent": [
+            "#text-1c9c3256db",
+            "#text-15b4415307",
+            "#text-99d64d5e2d",
+            "#button-c71d56dd3f"
+          ]
+        },
+        {
+          "id": "s7",
+          "name": "Partner logos",
+          "selector": [
+            "#separator-d43284cb37"
+          ],
+          "style": "logos",
+          "blocks": [],
+          "defaultContent": [
+            "#image-b32c3799cc",
+            "#image-b1d8c454c4",
+            "#image-3689acdf74",
+            "#image-60f8f2839d",
+            "#image-1bbf97c4b5",
+            "#image-ce481a9c4b"
+          ]
+        }
+      ]
     }
   ]
 }

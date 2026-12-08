@@ -199,17 +199,112 @@ function closeAllDrops(sections, except) {
  * (used for keyboard on desktop and tap on mobile). Desktop opens on hover.
  * @param {Element} sections
  */
+/** Wraps an item's leading text (no link) in a label span. */
+function wrapItemLabel(item) {
+  const nodes = [];
+  [...item.childNodes].some((node) => {
+    if (node.nodeType === Node.ELEMENT_NODE && node.matches('ul, ol')) return true;
+    nodes.push(node);
+    return false;
+  });
+  const text = nodes.map((n) => n.textContent).join('').trim();
+  if (!text) return null;
+  const span = document.createElement('span');
+  span.className = 'nav-item-label';
+  span.textContent = text;
+  nodes.forEach((n) => n.remove());
+  item.prepend(span);
+  return span;
+}
+
+/**
+ * Desktop overflow: a label-only item without a sub-list (e.g. "More") collects
+ * the items that do not fit on the row as plain links. Nothing happens when the
+ * nav has no such item.
+ * @param {Element} sections
+ */
+function setupOverflow(sections) {
+  const list = sections.querySelector('.nav-list');
+  const more = list?.querySelector(':scope > .nav-more');
+  if (!more) return;
+  const label = more.querySelector('.nav-item-label');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'nav-more-toggle';
+  toggle.textContent = label ? label.textContent : '';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'nav-more-panel');
+  label?.replaceWith(toggle);
+  const panel = document.createElement('ul');
+  panel.className = 'nav-more-panel';
+  panel.id = 'nav-more-panel';
+  more.append(panel);
+
+  const setOpen = (open) => {
+    more.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(!more.classList.contains('is-open')));
+  document.addEventListener('click', (e) => { if (!more.contains(e.target)) setOpen(false); });
+  more.addEventListener('focusout', (e) => { if (!more.contains(e.relatedTarget)) setOpen(false); });
+
+  const items = [...list.querySelectorAll(':scope > .nav-item:not(.nav-more)')];
+  // items authored after the overflow item always live in it on desktop
+  const all = [...list.querySelectorAll(':scope > .nav-item')];
+  const forced = all.slice(all.indexOf(more) + 1);
+  const layout = () => {
+    items.forEach((item) => item.classList.remove('nav-overflowed'));
+    panel.replaceChildren();
+    more.hidden = true;
+    if (!isDesktop.matches) return;
+    more.hidden = false;
+    forced.forEach((item) => item.classList.add('nav-overflowed'));
+    const limit = list.getBoundingClientRect().right - more.getBoundingClientRect().width;
+    const overflow = items.filter((item) => forced.includes(item)
+      || item.getBoundingClientRect().right > limit + 1);
+    if (!overflow.length) {
+      more.hidden = true;
+      return;
+    }
+    overflow.forEach((item) => {
+      item.classList.add('nav-overflowed');
+      const source = item.querySelector(':scope > a, :scope > .nav-item-label');
+      const li = document.createElement('li');
+      if (source?.tagName === 'A') {
+        const a = document.createElement('a');
+        a.href = source.href;
+        a.textContent = source.textContent;
+        li.append(a);
+      } else {
+        li.textContent = source?.textContent || '';
+      }
+      panel.append(li);
+    });
+  };
+  let frame;
+  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); };
+  window.addEventListener('resize', schedule);
+  isDesktop.addEventListener('change', schedule);
+  document.fonts?.ready.then(schedule);
+  schedule();
+}
+
 function decorateSections(sections) {
   const list = sections.querySelector(':scope > ul');
   if (list) list.classList.add('nav-list');
   sections.querySelectorAll(':scope > ul > li').forEach((item, index) => {
     item.classList.add('nav-item');
     const subList = item.querySelector(':scope > ul');
-    if (!subList) return;
+    const link = item.querySelector(':scope > a');
+    const textLabel = link ? null : wrapItemLabel(item);
+    if (!subList) {
+      if (!link && textLabel) item.classList.add('nav-more');
+      return;
+    }
     item.classList.add('nav-drop');
     subList.classList.add('nav-drop-panel');
     subList.id = `nav-drop-panel-${index}`;
-    const label = item.querySelector(':scope > a')?.textContent.trim() || '';
+    const label = (link || textLabel)?.textContent.trim() || '';
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'nav-drop-toggle';
@@ -218,13 +313,16 @@ function decorateSections(sections) {
     toggle.setAttribute('aria-label', `${label} menu`);
     subList.before(toggle);
 
-    toggle.addEventListener('click', () => {
+    const toggleItem = () => {
       const open = !item.classList.contains('is-open');
       // desktop: one dropdown at a time; mobile: sections expand independently
       if (isDesktop.matches) closeAllDrops(sections, item);
       item.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
-    });
+    };
+    toggle.addEventListener('click', toggleItem);
+    // a label without its own link expands its sub-list on tap (mobile)
+    textLabel?.addEventListener('click', () => { if (!isDesktop.matches) toggleItem(); });
     item.addEventListener('mouseenter', () => {
       if (!isDesktop.matches) return;
       closeAllDrops(sections, item);
@@ -235,6 +333,43 @@ function decorateSections(sections) {
       toggle.setAttribute('aria-expanded', 'false');
     });
   });
+}
+
+/**
+ * Builds a dismissible notice bar from a text section. A dismissal is
+ * remembered for the browser session, per notice text.
+ * @param {Element} section
+ * @returns {Element|null}
+ */
+function buildNotice(section) {
+  const text = section.textContent.replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  let hash = 0;
+  [...text].forEach((ch) => { hash = (hash * 31 + ch.charCodeAt(0)) % 2147483647; });
+  const key = `agency-notice-dismissed-${hash}`;
+  try {
+    if (sessionStorage.getItem(key)) return null;
+  } catch { /* storage unavailable: always show */ }
+
+  const bar = document.createElement('div');
+  bar.className = 'agency-notice';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Notice');
+  const inner = asContainer(section, 'agency-notice-inner');
+  const content = document.createElement('div');
+  content.className = 'agency-notice-text';
+  content.append(...inner.childNodes);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'agency-notice-close';
+  close.setAttribute('aria-label', 'Dismiss notice');
+  close.addEventListener('click', () => {
+    try { sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
+    bar.remove();
+  });
+  inner.append(content, close);
+  bar.append(inner);
+  return bar;
 }
 
 function toggleMenu(nav, button, forceExpanded = null) {
@@ -279,6 +414,12 @@ export default async function decorate(block) {
     navWrapper.append(bar);
   }
 
+  // agency notices: leading text-only sections (no image) become a dismissible bar
+  while (agency.length > 2 && !agency[0].querySelector('img')) {
+    const notice = buildNotice(agency.shift());
+    if (notice) navWrapper.append(notice);
+  }
+
   // agency header: first section = brand, last = main nav, the rest = tools
   if (agency.length) {
     const nav = document.createElement('nav');
@@ -299,6 +440,7 @@ export default async function decorate(block) {
     const sections = asContainer(agency.length > 1 ? agency[agency.length - 1] : null, 'nav-sections');
     sections.id = 'nav-sections';
     decorateSections(sections);
+    setupOverflow(sections);
 
     const hamburger = document.createElement('div');
     hamburger.className = 'nav-hamburger';
