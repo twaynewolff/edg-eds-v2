@@ -2,11 +2,33 @@
 const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
-// Per-site overrides, chosen by the first path segment (/ohca, /health).
-// /okdhs has no entry, so it uses Adobe's style file as-is.
-// "placement" mounts the chat inside an existing page section instead of
-// at the bottom of the page, then hides the content it replaces.
+// Per-site overrides, chosen by the first path segment (/okdhs, /ohca, /health).
+// Anything left out of a site keeps Adobe's value from the style file.
+//   brandName, heading, subheading, placeholder, disclaimer, cards: optional
+//   placement: mounts the chat inside an existing page section instead of at
+//   the bottom of the page, then hides the content it replaces once the chat
+//   has loaded.
+//     host        selector of the section to mount in (its other content is hidden)
+//     hide        extra selectors to hide
+//     hideText    paragraphs in <main> starting with these strings are hidden
+//     overlap     true = pull up over the band above until the chat loads
+//     spaceAbove  px of white space above the title
+//     spaceBelow  px of white space below the chat
+//     hideDisclaimer  true = hide Adobe's privacy line under the input
 const SITE_OVERRIDES = {
+  okdhs: {
+    heading: 'Welcome to Oklahoma Human Services',
+    subheading: 'We help more than one million Oklahomans each year',
+    placement: {
+      host: 'main > div:nth-child(2)',
+      hide: [],
+      hideText: ['Many services can be completed online'],
+      overlap: false,
+      spaceAbove: 72,
+      spaceBelow: 72,
+      hideDisclaimer: false,
+    },
+  },
   ohca: {
     brandName: 'Oklahoma Health Care Authority',
     heading: 'Welcome to the Oklahoma Health Care Authority',
@@ -16,6 +38,11 @@ const SITE_OVERRIDES = {
     placement: {
       host: 'main > div:nth-child(2)',
       hide: ['main > div:nth-child(1)'],
+      hideText: [],
+      overlap: true,
+      spaceAbove: 72,
+      spaceBelow: 0,
+      hideDisclaimer: true,
     },
     cards: [
       {
@@ -81,15 +108,14 @@ function buildStyles() {
   const site = currentSite();
   if (!site) return cfg;
 
-  cfg.metadata = { ...cfg.metadata, brandName: site.brandName };
-  cfg.text = {
-    ...cfg.text,
-    'welcome.heading': site.heading,
-    'welcome.subheading': site.subheading,
-    'input.placeholder': site.placeholder,
-  };
-  cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
-  cfg.disclaimer = { text: site.disclaimer };
+  if (site.brandName) cfg.metadata = { ...cfg.metadata, brandName: site.brandName };
+  const text = { ...cfg.text };
+  if (site.heading) text['welcome.heading'] = site.heading;
+  if (site.subheading) text['welcome.subheading'] = site.subheading;
+  if (site.placeholder) text['input.placeholder'] = site.placeholder;
+  cfg.text = text;
+  if (site.cards) cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
+  if (site.disclaimer) cfg.disclaimer = { text: site.disclaimer };
   if (site.placement) {
     // every variable here was confirmed to be read by the client's CSS
     cfg.theme = {
@@ -106,13 +132,20 @@ function buildStyles() {
 }
 
 // Hide the original page content once the chat has rendered successfully.
-function hideOriginals(host, wrap, selectors, title) {
+function hideOriginals(host, wrap, placement, title) {
   [...host.children].forEach((child) => {
     if (child !== wrap) child.style.display = 'none';
   });
-  selectors.forEach((sel) => {
+  (placement.hide || []).forEach((sel) => {
     const el = document.querySelector(sel);
     if (el) el.style.display = 'none';
+  });
+  (placement.hideText || []).forEach((prefix) => {
+    document.querySelectorAll('main p').forEach((el) => {
+      if (!el.closest('#brand-concierge-mount') && el.textContent.trim().startsWith(prefix)) {
+        el.style.display = 'none';
+      }
+    });
   });
   // the overlap with the hidden band is no longer needed
   wrap.classList.add('bc-flat');
@@ -161,10 +194,12 @@ export default function initBrandConcierge() {
         @media (width >= 1025px) {
           main > .section > .bc-inline { margin-top: -95px; }
         }
-        /* band is hidden: no overlap, and extra space below the menu */
+        main > .section > .bc-inline.bc-no-overlap { margin-top: 0; }
+        /* original content is hidden: no overlap, white space above and below */
         main > .section > .bc-inline.bc-flat {
           margin-top: 0;
-          padding-top: 72px;
+          padding-top: var(--bc-space-above, 72px);
+          padding-bottom: var(--bc-space-below, 0px);
         }
 
         /* Adobe's client caps these at 800px; let them fill the full width */
@@ -176,7 +211,7 @@ export default function initBrandConcierge() {
           max-width: 100% !important;
         }
 
-        /* remove the side inset so card and input edges meet the banner's corners */
+        /* remove the side inset so card and input edges meet the page content edges */
         #brand-concierge-mount .chat-interface,
         #brand-concierge-mount .chat-history,
         #brand-concierge-mount .header-section,
@@ -219,8 +254,8 @@ export default function initBrandConcierge() {
           padding-top: 16px !important;
         }
 
-        /* no privacy line under the input on pages that use this placement */
-        #brand-concierge-mount .disclaimer-message {
+        /* optional: no privacy line under the input */
+        main > .section > .bc-inline.bc-hide-disclaimer #brand-concierge-mount .disclaimer-message {
           display: none !important;
         }
       `;
@@ -228,6 +263,10 @@ export default function initBrandConcierge() {
     }
     wrap = document.createElement('div');
     wrap.className = 'bc-inline';
+    if (!placement.overlap) wrap.classList.add('bc-no-overlap');
+    if (placement.hideDisclaimer) wrap.classList.add('bc-hide-disclaimer');
+    wrap.style.setProperty('--bc-space-above', `${placement.spaceAbove ?? 72}px`);
+    wrap.style.setProperty('--bc-space-below', `${placement.spaceBelow ?? 0}px`);
     wrap.append(mount);
     host.append(wrap);
   } else {
@@ -255,7 +294,7 @@ export default function initBrandConcierge() {
     stickySession: false,
     onEvent: (event) => {
       if (event.eventType === 'webclient:initialized' && host) {
-        hideOriginals(host, wrap, placement.hide, title);
+        hideOriginals(host, wrap, placement, title);
       }
     },
   });
