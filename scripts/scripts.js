@@ -205,6 +205,7 @@ async function loadLazy(doc) {
  */
 function loadDelayed() {
   import('./consent-check.js');
+  import('./brand-concierge.js').then((m) => m.default());
   // load anything that can be postponed to the latest here
 }
 
