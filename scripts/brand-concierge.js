@@ -2,21 +2,13 @@
 const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
-const styleConfigurations = {
+// Fallback only; Adobe's styleConfigurations.js normally supplies this.
+const fallbackStyles = {
   metadata: {
     brandName: 'Oklahoma State Agencies',
     version: '1.0.0',
     language: 'en-US',
     namespace: 'brand-concierge',
-  },
-  behavior: {
-    privacyNotice: {
-      title: 'Privacy Notice',
-      text: 'This is an automated assistant. Please do not enter personal, health, or financial information. In an emergency, call 911.',
-    },
-  },
-  disclaimer: {
-    text: 'AI responses may be inaccurate. Please verify important information with the agency. Links in answers open the official Oklahoma agency websites.',
   },
 };
 
@@ -41,19 +33,16 @@ export default function initBrandConcierge() {
     debugEnabled: true, // change to false after testing
     idMigrationEnabled: false,
     thirdPartyCookiesEnabled: false,
-    onBeforeEventSend: (options) => {
-      const x = options.xdm;
-      if (x && x.web && x.web.webPageDetails) {
-        x.web.webPageDetails.name = document.title || window.location.pathname;
-      }
-      return true;
-    },
+    prehidingStyle: '.personalization-container { opacity: 0 !important }',
+    conversation: { region: 'va7' },
   });
   window.alloy('sendEvent', {});
 
   window.adobe.concierge.bootstrap({
     instanceName: 'alloy',
-    stylingConfigurations: styleConfigurations,
+    stylingConfigurations:
+      window.styleConfiguration || window.styleConfigurations || fallbackStyles,
     selector: '#brand-concierge-mount',
+    stickySession: false,
   });
 }
