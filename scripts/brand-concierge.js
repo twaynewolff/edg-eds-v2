@@ -1,4 +1,4 @@
-// scripts/brand-concierge.js
+// scripts/brand-concierge.js (version 5: okdhs without browse-services band)
 const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
@@ -21,12 +21,12 @@ const SITE_OVERRIDES = {
     subheading: 'We help more than one million Oklahomans each year',
     placement: {
       host: 'main > div:nth-child(2)',
-      hide: [],
+      hide: ['main > div:nth-child(3)'],
       hideText: ['Many services can be completed online'],
       overlap: false,
       spaceAbove: 72,
       spaceBelow: 72,
-      hideDisclaimer: false,
+      hideDisclaimer: true,
     },
   },
   ohca: {
