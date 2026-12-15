@@ -195,11 +195,6 @@ window.styleConfiguration = {
       "Other"
     ]
   },
-  "assets": {
-    "icons": {
-      "company": "https://oklahoma.gov/content/dam/ok/en/okdhs/images/okdhs-logo.png"
-    }
-  },
   "visualProfile": {
     "sendIconIconColor": "#ffffff",
     "sendIconBackgroundColor": "#522752"
