@@ -3,13 +3,20 @@ const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
 // Per-site overrides, chosen by the first path segment (/ohca, /health).
-// /okdhs has no entry, so it uses the cards from Adobe's style file as-is.
+// /okdhs has no entry, so it uses Adobe's style file as-is.
+// "placement" mounts the chat inside an existing page section instead of
+// at the bottom of the page.
 const SITE_OVERRIDES = {
   ohca: {
     brandName: 'Oklahoma Health Care Authority',
     heading: 'Welcome to the Oklahoma Health Care Authority',
     subheading: 'Ask about SoonerCare, SoonerSelect, and more.',
     placeholder: 'Ask about SoonerCare or SoonerSelect',
+    disclaimer: 'Oklahoma Health Care Authority is committed to protecting your privacy and ensuring the security of your information.',
+    placement: {
+      host: 'main > div:nth-child(2)',
+      hideText: ['Which best describes you', 'Not sure where to start'],
+    },
     cards: [
       {
         text: 'How do I apply for SoonerCare?',
@@ -38,6 +45,7 @@ const SITE_OVERRIDES = {
     heading: 'Welcome to the Oklahoma State Department of Health',
     subheading: 'Ask about records, county health departments, licensing, and more.',
     placeholder: 'Ask about birth certificates or county health services',
+    disclaimer: 'The Oklahoma State Department of Health is committed to protecting your privacy and ensuring the security of your information.',
     cards: [
       {
         text: 'How do I get a birth or death certificate?',
@@ -63,10 +71,14 @@ const SITE_OVERRIDES = {
   },
 };
 
+function currentSite() {
+  return SITE_OVERRIDES[window.location.pathname.split('/')[1]];
+}
+
 function buildStyles() {
   const base = window.styleConfiguration || window.styleConfigurations || {};
   const cfg = structuredClone(base);
-  const site = SITE_OVERRIDES[window.location.pathname.split('/')[1]];
+  const site = currentSite();
   if (!site) return cfg;
 
   cfg.metadata = { ...cfg.metadata, brandName: site.brandName };
@@ -77,7 +89,26 @@ function buildStyles() {
     'input.placeholder': site.placeholder,
   };
   cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
+  cfg.disclaimer = { text: site.disclaimer };
+  if (site.placement) {
+    // let the chat fill the width of the page wrapper it is mounted in
+    cfg.theme = { ...cfg.theme, '--chat-interface-max-width': '100%' };
+  }
   return cfg;
+}
+
+// Hide the original page content once the chat has rendered successfully.
+function hideOriginals(host, wrap, hideText) {
+  [...host.children].forEach((child) => {
+    if (child !== wrap) child.style.display = 'none';
+  });
+  const first = document.querySelector('main > div:nth-child(1)');
+  if (first) {
+    first.querySelectorAll('h1, h2, h3, h4, h5, h6, p').forEach((el) => {
+      const t = el.textContent.trim();
+      if (hideText.some((s) => t.startsWith(s))) el.style.display = 'none';
+    });
+  }
 }
 
 export default function initBrandConcierge() {
@@ -88,9 +119,39 @@ export default function initBrandConcierge() {
   }
   if (document.getElementById('brand-concierge-mount')) return;
 
+  const site = currentSite();
+  const placement = site && site.placement;
+  const host = placement ? document.querySelector(placement.host) : null;
+
   const mount = document.createElement('div');
   mount.id = 'brand-concierge-mount';
-  document.body.append(mount);
+  mount.style.width = '100%';
+
+  let wrap = null;
+  if (host) {
+    if (!document.getElementById('bc-inline-style')) {
+      const style = document.createElement('style');
+      style.id = 'bc-inline-style';
+      style.textContent = `
+        main > .section > .bc-inline {
+          position: relative;
+          z-index: 2;
+          margin-top: -40px;
+          text-align: left;
+        }
+        @media (width >= 1025px) {
+          main > .section > .bc-inline { margin-top: -95px; }
+        }
+      `;
+      document.head.append(style);
+    }
+    wrap = document.createElement('div');
+    wrap.className = 'bc-inline';
+    wrap.append(mount);
+    host.append(wrap);
+  } else {
+    document.body.append(mount);
+  }
 
   window.alloy('configure', {
     defaultConsent: 'in',
@@ -111,5 +172,10 @@ export default function initBrandConcierge() {
     stylingConfigurations: buildStyles(),
     selector: '#brand-concierge-mount',
     stickySession: false,
+    onEvent: (event) => {
+      if (event.eventType === 'webclient:initialized' && host) {
+        hideOriginals(host, wrap, placement.hideText);
+      }
+    },
   });
 }
