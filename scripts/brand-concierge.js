@@ -1,4 +1,4 @@
-// scripts/brand-concierge.js (version 5: okdhs without browse-services band)
+// scripts/brand-concierge.js (version 8: health placement)
 const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
@@ -15,6 +15,12 @@ const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 //     spaceAbove  px of white space above the title
 //     spaceBelow  px of white space below the chat
 //     hideDisclaimer  true = hide Adobe's privacy line under the input
+//     chatPaddingBottom  px; replaces Adobe's 74px of padding under the input (optional)
+//     greySection selector of a page section that gets a light grey background
+//                 once the chat has loaded (optional)
+//   cardImagesFrom: selector of a page section whose photos the chat cards reuse
+//   cards[].imageLabel: text under the photo in that section; the photo's address
+//                 is read from the page when the script runs
 const SITE_OVERRIDES = {
   okdhs: {
     heading: 'Welcome to Oklahoma Human Services',
@@ -73,26 +79,42 @@ const SITE_OVERRIDES = {
     subheading: 'Ask about records, county health departments, licensing, and more.',
     placeholder: 'Ask about birth certificates or county health services',
     disclaimer: 'The Oklahoma State Department of Health is committed to protecting your privacy and ensuring the security of your information.',
+    placement: {
+      host: 'main > div:nth-child(2)',
+      // 1 = hero and search, 4 = the "I am a..." band (its photos become the cards)
+      hide: ['main > div:nth-child(1)', 'main > div:nth-child(4)'],
+      hideText: [],
+      overlap: false,
+      spaceAbove: 72,
+      spaceBelow: 0,
+      hideDisclaimer: true,
+      greySection: 'main > div:nth-child(3)',
+    },
+    cardImagesFrom: 'main > div:nth-child(4)',
     cards: [
       {
-        text: 'How do I get a birth or death certificate?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain how to request a birth or death certificate.',
+        text: 'How often should my child have a well-child visit?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain how often children should have well-child visits and what to expect at them.',
         backgroundColor: '#004e9a',
+        imageLabel: 'Well Child Visits',
       },
       {
-        text: 'How do I find my county health department?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain how to find a county health department and what services it offers.',
+        text: 'How do I keep my child safe at home and in the car?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain how to keep children safe at home and in the car, including car seats and injury prevention.',
         backgroundColor: '#2669a9',
+        imageLabel: 'Safety',
       },
       {
-        text: 'How does licensing for facilities work?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain licensing for health-related facilities and where to find details.',
+        text: 'How can I help my child keep healthy teeth?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain how parents can support their child\'s dental health.',
         backgroundColor: '#4d83b8',
+        imageLabel: 'Dental Health',
       },
       {
-        text: 'Where can I find health data and reports?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain where to find Oklahoma health data and reports.',
+        text: 'Which immunizations does my child need?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain which immunizations children need and where to get them in Oklahoma.',
         backgroundColor: '#739ec7',
+        imageLabel: 'Immunizations',
       },
     ],
   },
@@ -100,6 +122,30 @@ const SITE_OVERRIDES = {
 
 function currentSite() {
   return SITE_OVERRIDES[window.location.pathname.split('/')[1]];
+}
+
+// Find the photo shown above a card label in a page section (document order,
+// so the first match for each label is the one on the default tab).
+function findCardImage(root, label) {
+  if (!root) return '';
+  const norm = (t) => t.replace(/\s+/g, ' ').trim();
+  const imgs = [...root.querySelectorAll('img')];
+  for (let i = 0; i < imgs.length; i += 1) {
+    let el = imgs[i];
+    for (let n = 0; n < 6 && el; n += 1) {
+      el = el.parentElement;
+      if (el && norm(el.textContent) === label) return imgs[i].src;
+    }
+  }
+  return '';
+}
+
+function resolveCards(site) {
+  const root = site.cardImagesFrom ? document.querySelector(site.cardImagesFrom) : null;
+  return site.cards.map(({ imageLabel, ...card }) => {
+    const image = imageLabel ? findCardImage(root, imageLabel) : '';
+    return image ? { ...card, image } : card;
+  });
 }
 
 function buildStyles() {
@@ -114,7 +160,7 @@ function buildStyles() {
   if (site.subheading) text['welcome.subheading'] = site.subheading;
   if (site.placeholder) text['input.placeholder'] = site.placeholder;
   cfg.text = text;
-  if (site.cards) cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
+  if (site.cards) cfg.arrays = { ...cfg.arrays, 'welcome.examples': resolveCards(site) };
   if (site.disclaimer) cfg.disclaimer = { text: site.disclaimer };
   if (site.placement) {
     // every variable here was confirmed to be read by the client's CSS
@@ -147,6 +193,10 @@ function hideOriginals(host, wrap, placement, title) {
       }
     });
   });
+  if (placement.greySection) {
+    const grey = document.querySelector(placement.greySection);
+    if (grey) grey.classList.add('bc-grey');
+  }
   // the overlap with the hidden band is no longer needed
   wrap.classList.add('bc-flat');
   // Adobe's own heading disappears once a conversation starts, so the page
@@ -254,6 +304,18 @@ export default function initBrandConcierge() {
           padding-top: 16px !important;
         }
 
+        /* optional: grey band for a page section */
+        main > .section.bc-grey {
+          margin: 0;
+          padding: var(--section-padding, 40px) 0;
+          background-color: var(--pale-grey-color, #f4f4f4);
+        }
+
+        /* optional: replace Adobe's 74px of padding under the input */
+        main > .section > .bc-inline.bc-tight-bottom #brand-concierge-mount .chat-interface {
+          padding-bottom: var(--bc-chat-pad-bottom, 16px) !important;
+        }
+
         /* optional: no privacy line under the input */
         main > .section > .bc-inline.bc-hide-disclaimer #brand-concierge-mount .disclaimer-message {
           display: none !important;
@@ -265,6 +327,10 @@ export default function initBrandConcierge() {
     wrap.className = 'bc-inline';
     if (!placement.overlap) wrap.classList.add('bc-no-overlap');
     if (placement.hideDisclaimer) wrap.classList.add('bc-hide-disclaimer');
+    if (placement.chatPaddingBottom !== undefined) {
+      wrap.classList.add('bc-tight-bottom');
+      wrap.style.setProperty('--bc-chat-pad-bottom', `${placement.chatPaddingBottom}px`);
+    }
     wrap.style.setProperty('--bc-space-above', `${placement.spaceAbove ?? 72}px`);
     wrap.style.setProperty('--bc-space-below', `${placement.spaceBelow ?? 0}px`);
     wrap.append(mount);
