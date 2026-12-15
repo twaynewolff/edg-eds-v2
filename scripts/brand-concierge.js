@@ -64,4 +64,157 @@ const SITE_OVERRIDES = {
       },
       {
         text: 'Where can I find health data and reports?',
-        systemPrompt: 'Using Oklahoma State
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain where to find Oklahoma health data and reports.',
+        backgroundColor: '#739ec7',
+      },
+    ],
+  },
+};
+
+function currentSite() {
+  return SITE_OVERRIDES[window.location.pathname.split('/')[1]];
+}
+
+function buildStyles() {
+  const base = window.styleConfiguration || window.styleConfigurations || {};
+  const cfg = structuredClone(base);
+  const site = currentSite();
+  if (!site) return cfg;
+
+  cfg.metadata = { ...cfg.metadata, brandName: site.brandName };
+  cfg.text = {
+    ...cfg.text,
+    'welcome.heading': site.heading,
+    'welcome.subheading': site.subheading,
+    'input.placeholder': site.placeholder,
+  };
+  cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
+  cfg.disclaimer = { text: site.disclaimer };
+  if (site.placement) {
+    // every variable here was confirmed to be read by the client's CSS
+    cfg.theme = {
+      ...cfg.theme,
+      '--chat-interface-max-width': '100%',
+      '--welcome-heading-size-desktop': '2.75rem',
+      '--welcome-subheading-size-desktop': '1.75rem',
+      '--card-text-font-size': '1.5rem',
+      '--input-height': '72px',
+      '--input-font-size': '1.375rem',
+    };
+  }
+  return cfg;
+}
+
+// Hide the original page content once the chat has rendered successfully.
+function hideOriginals(host, wrap, selectors) {
+  [...host.children].forEach((child) => {
+    if (child !== wrap) child.style.display = 'none';
+  });
+  selectors.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = 'none';
+  });
+  // the overlap with the hidden band is no longer needed
+  wrap.classList.add('bc-flat');
+}
+
+export default function initBrandConcierge() {
+  if (!window.alloy || !window.adobe || !window.adobe.concierge) {
+    // eslint-disable-next-line no-console
+    console.warn('Brand Concierge scripts did not load.');
+    return;
+  }
+  if (document.getElementById('brand-concierge-mount')) return;
+
+  const site = currentSite();
+  const placement = site && site.placement;
+  const host = placement ? document.querySelector(placement.host) : null;
+
+  const mount = document.createElement('div');
+  mount.id = 'brand-concierge-mount';
+  mount.style.width = '100%';
+
+  let wrap = null;
+  if (host) {
+    if (!document.getElementById('bc-inline-style')) {
+      const style = document.createElement('style');
+      style.id = 'bc-inline-style';
+      style.textContent = `
+        main > .section > .bc-inline {
+          position: relative;
+          z-index: 2;
+          margin-top: -40px;
+          text-align: left;
+        }
+        @media (width >= 1025px) {
+          main > .section > .bc-inline { margin-top: -95px; }
+        }
+        /* band is hidden: no overlap, and extra space below the menu */
+        main > .section > .bc-inline.bc-flat {
+          margin-top: 0;
+          padding-top: 72px;
+        }
+
+        /* Adobe's client caps these at 800px; let them fill the full width */
+        #brand-concierge-mount .header-section,
+        #brand-concierge-mount .cards-section,
+        #brand-concierge-mount .input-section,
+        #brand-concierge-mount .input-container,
+        #brand-concierge-mount .disclaimer-message {
+          max-width: 100% !important;
+        }
+
+        /* remove the side inset so card and input edges meet the banner's corners */
+        #brand-concierge-mount .chat-interface,
+        #brand-concierge-mount .chat-history,
+        #brand-concierge-mount .header-section,
+        #brand-concierge-mount .cards-section,
+        #brand-concierge-mount .bc-card-grid,
+        #brand-concierge-mount .input-section {
+          padding-left: 0 !important;
+          padding-right: 0 !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+
+        /* no privacy line under the input on pages that use this placement */
+        #brand-concierge-mount .disclaimer-message {
+          display: none !important;
+        }
+      `;
+      document.head.append(style);
+    }
+    wrap = document.createElement('div');
+    wrap.className = 'bc-inline';
+    wrap.append(mount);
+    host.append(wrap);
+  } else {
+    document.body.append(mount);
+  }
+
+  window.alloy('configure', {
+    defaultConsent: 'in',
+    edgeDomain: 'edge.adobedc.net',
+    edgeBasePath: 'ee',
+    datastreamId: DATASTREAM_ID,
+    orgId: IMS_ORG_ID,
+    debugEnabled: true, // change to false after testing
+    idMigrationEnabled: false,
+    thirdPartyCookiesEnabled: false,
+    prehidingStyle: '.personalization-container { opacity: 0 !important }',
+    conversation: { region: 'va7' },
+  });
+  window.alloy('sendEvent', {});
+
+  window.adobe.concierge.bootstrap({
+    instanceName: 'alloy',
+    stylingConfigurations: buildStyles(),
+    selector: '#brand-concierge-mount',
+    stickySession: false,
+    onEvent: (event) => {
+      if (event.eventType === 'webclient:initialized' && host) {
+        hideOriginals(host, wrap, placement.hide);
+      }
+    },
+  });
+}
