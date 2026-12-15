@@ -1,4 +1,4 @@
-// scripts/brand-concierge.js (version 8: health placement)
+// scripts/brand-concierge.js (version 9: health cards reworded)
 const DATASTREAM_ID = '5e642fb8-941f-4eee-b325-6eb0a03be067';
 const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 
@@ -93,8 +93,8 @@ const SITE_OVERRIDES = {
     cardImagesFrom: 'main > div:nth-child(4)',
     cards: [
       {
-        text: 'How often should my child have a well-child visit?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain how often children should have well-child visits and what to expect at them.',
+        text: "How do I find a clinic for my child's well-child checkup?",
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain how families can find a clinic for a well-child checkup and what the agency publishes about well-child visits.',
         backgroundColor: '#004e9a',
         imageLabel: 'Well Child Visits',
       },
@@ -105,14 +105,14 @@ const SITE_OVERRIDES = {
         imageLabel: 'Safety',
       },
       {
-        text: 'How can I help my child keep healthy teeth?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain how parents can support their child\'s dental health.',
+        text: 'Where can my child get dental care?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, explain where children can get dental care in Oklahoma and what the agency publishes about child dental health.',
         backgroundColor: '#4d83b8',
         imageLabel: 'Dental Health',
       },
       {
-        text: 'Which immunizations does my child need?',
-        systemPrompt: 'Using Oklahoma State Department of Health content, explain which immunizations children need and where to get them in Oklahoma.',
+        text: 'What is the childhood immunization schedule?',
+        systemPrompt: 'Using Oklahoma State Department of Health content, describe the childhood immunization schedule and where to get immunizations in Oklahoma.',
         backgroundColor: '#739ec7',
         imageLabel: 'Immunizations',
       },
