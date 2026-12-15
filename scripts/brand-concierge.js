@@ -106,7 +106,7 @@ function buildStyles() {
 }
 
 // Hide the original page content once the chat has rendered successfully.
-function hideOriginals(host, wrap, selectors) {
+function hideOriginals(host, wrap, selectors, title) {
   [...host.children].forEach((child) => {
     if (child !== wrap) child.style.display = 'none';
   });
@@ -116,6 +116,9 @@ function hideOriginals(host, wrap, selectors) {
   });
   // the overlap with the hidden band is no longer needed
   wrap.classList.add('bc-flat');
+  // Adobe's own heading disappears once a conversation starts, so the page
+  // shows its own title above the chat at all times
+  wrap.prepend(title);
 }
 
 export default function initBrandConcierge() {
@@ -135,7 +138,16 @@ export default function initBrandConcierge() {
   mount.style.width = '100%';
 
   let wrap = null;
+  let title = null;
   if (host) {
+    title = document.createElement('div');
+    title.className = 'bc-title';
+    const h = document.createElement('h2');
+    h.textContent = site.heading;
+    const sub = document.createElement('p');
+    sub.textContent = site.subheading;
+    title.append(h, sub);
+
     if (!document.getElementById('bc-inline-style')) {
       const style = document.createElement('style');
       style.id = 'bc-inline-style';
@@ -177,6 +189,36 @@ export default function initBrandConcierge() {
           margin-right: 0 !important;
         }
 
+        /* persistent page-owned title; Adobe's own heading is hidden */
+        #brand-concierge-mount .header-section {
+          display: none !important;
+        }
+        main > .section > .bc-inline .bc-title {
+          margin: 0 0 32px;
+          text-align: center;
+        }
+        main > .section > .bc-inline .bc-title h2 {
+          margin: 0;
+          color: #000;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 2.75rem;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+        main > .section > .bc-inline .bc-title p {
+          margin: 12px 0 0;
+          color: #000;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 1.75rem;
+          line-height: 1.4;
+        }
+
+        /* Adobe's chat history has 80px of top padding; tighten it so the
+           conversation sits close to the page title */
+        #brand-concierge-mount .chat-history {
+          padding-top: 16px !important;
+        }
+
         /* no privacy line under the input on pages that use this placement */
         #brand-concierge-mount .disclaimer-message {
           display: none !important;
@@ -213,7 +255,7 @@ export default function initBrandConcierge() {
     stickySession: false,
     onEvent: (event) => {
       if (event.eventType === 'webclient:initialized' && host) {
-        hideOriginals(host, wrap, placement.hide);
+        hideOriginals(host, wrap, placement.hide, title);
       }
     },
   });
