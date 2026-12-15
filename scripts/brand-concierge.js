@@ -5,17 +5,17 @@ const IMS_ORG_ID = '02CE03155D22E5ED0A495FCA@AdobeOrg';
 // Per-site overrides, chosen by the first path segment (/ohca, /health).
 // /okdhs has no entry, so it uses Adobe's style file as-is.
 // "placement" mounts the chat inside an existing page section instead of
-// at the bottom of the page.
+// at the bottom of the page, then hides the content it replaces.
 const SITE_OVERRIDES = {
   ohca: {
     brandName: 'Oklahoma Health Care Authority',
     heading: 'Welcome to the Oklahoma Health Care Authority',
-    subheading: 'Ask about SoonerCare, SoonerSelect, and more.',
+    subheading: "Oklahoma's Medicaid Agency",
     placeholder: 'Ask about SoonerCare or SoonerSelect',
     disclaimer: 'Oklahoma Health Care Authority is committed to protecting your privacy and ensuring the security of your information.',
     placement: {
       host: 'main > div:nth-child(2)',
-      hideText: ['Which best describes you', 'Not sure where to start'],
+      hide: ['main > div:nth-child(1)'],
     },
     cards: [
       {
@@ -91,24 +91,32 @@ function buildStyles() {
   cfg.arrays = { ...cfg.arrays, 'welcome.examples': site.cards };
   cfg.disclaimer = { text: site.disclaimer };
   if (site.placement) {
-    // let the chat fill the width of the page wrapper it is mounted in
-    cfg.theme = { ...cfg.theme, '--chat-interface-max-width': '100%' };
+    // every variable here was confirmed to be read by the client's CSS
+    cfg.theme = {
+      ...cfg.theme,
+      '--chat-interface-max-width': '100%',
+      '--welcome-heading-size-desktop': '2.75rem',
+      '--welcome-subheading-size-desktop': '1.75rem',
+      '--card-text-font-size': '1.5rem',
+      '--input-height': '72px',
+      '--input-font-size': '1.375rem',
+      '--disclaimer-font-size': '1rem',
+    };
   }
   return cfg;
 }
 
 // Hide the original page content once the chat has rendered successfully.
-function hideOriginals(host, wrap, hideText) {
+function hideOriginals(host, wrap, selectors) {
   [...host.children].forEach((child) => {
     if (child !== wrap) child.style.display = 'none';
   });
-  const first = document.querySelector('main > div:nth-child(1)');
-  if (first) {
-    first.querySelectorAll('h1, h2, h3, h4, h5, h6, p').forEach((el) => {
-      const t = el.textContent.trim();
-      if (hideText.some((s) => t.startsWith(s))) el.style.display = 'none';
-    });
-  }
+  selectors.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = 'none';
+  });
+  // the overlap with the hidden band is no longer needed
+  wrap.classList.add('bc-flat');
 }
 
 export default function initBrandConcierge() {
@@ -142,6 +150,16 @@ export default function initBrandConcierge() {
         @media (width >= 1025px) {
           main > .section > .bc-inline { margin-top: -95px; }
         }
+        main > .section > .bc-inline.bc-flat { margin-top: 0; }
+
+        /* Adobe's client caps these at 800px; let them fill the full width */
+        #brand-concierge-mount .header-section,
+        #brand-concierge-mount .cards-section,
+        #brand-concierge-mount .input-section,
+        #brand-concierge-mount .input-container,
+        #brand-concierge-mount .disclaimer-message {
+          max-width: 100% !important;
+        }
       `;
       document.head.append(style);
     }
@@ -174,7 +192,7 @@ export default function initBrandConcierge() {
     stickySession: false,
     onEvent: (event) => {
       if (event.eventType === 'webclient:initialized' && host) {
-        hideOriginals(host, wrap, placement.hideText);
+        hideOriginals(host, wrap, placement.hide);
       }
     },
   });
