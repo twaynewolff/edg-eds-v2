@@ -9,7 +9,8 @@
 <script nonce="aem" src="/scripts/aem.js" type="module"></script>
 <script nonce="aem" src="/scripts/scripts.js" type="module"></script>
 <link rel="stylesheet" href="/styles/styles.css"/>
-<!-- Brand Concierge: keep these three in this order -->
+<!-- Brand Concierge -->
+<script nonce="aem" src="/scripts/styleConfigurations.js"></script>
 <script nonce="aem">
   !(function (n, o) {
     o.forEach(function (o) {
@@ -25,5 +26,11 @@
     });
   })(window, ["alloy"]);
 </script>
-<script nonce="aem" src="https://cdn1.adoberesources.net/alloy/2.32.0/alloy.min.js"></script>
+<style>
+  .bc-card__image {
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+  }
+</style>
+<script nonce="aem" src="https://cdn1.adoberesources.net/alloy/2.35.1/alloy.min.js"></script>
 <script nonce="aem" src="https://experience.adobe.net/solutions/experience-platform-brand-concierge-web-agent/static-assets/main.js"></script>
