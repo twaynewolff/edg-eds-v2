@@ -226,6 +226,11 @@ export default function decorate(block) {
     const video = buildVideo(videoLink);
     if (video) {
       media.append(video);
+      // a missing or blocked file must not leave an empty box with a dead play button
+      video.querySelector('video').addEventListener('error', () => {
+        media.remove();
+        block.classList.remove('hero-search-has-media');
+      });
       const holder = videoLink.closest('p, li') || videoLink;
       if (holder.textContent.trim() === videoLink.textContent.trim()) holder.remove();
       else videoLink.remove();
